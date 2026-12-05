@@ -18,6 +18,12 @@
   --radius: 12px;
 }
 
+@property --magic-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
 @layer base {
   html,
   body {
@@ -37,8 +43,13 @@
 }
 
 .bg-dot-grid {
-  background-image: radial-gradient(#d4d4d8 1px, transparent 1px);
-  background-size: 16px 16px;
+  background-image: radial-gradient(#d4d4d8 1.25px, transparent 1.25px);
+  background-size: 18px 18px;
+}
+
+.bg-dot-grid-glow {
+  background-image: radial-gradient(#3b82f6 1.6px, transparent 1.6px);
+  background-size: 18px 18px;
 }
 
 .bg-tech-grid {
@@ -50,8 +61,8 @@
 
 .bg-tech-grid-dark {
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+    linear-gradient(to right, rgba(255, 255, 255, 0.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.065) 1px, transparent 1px);
   background-size: 28px 28px;
 }
 
@@ -61,10 +72,10 @@
     transform: translate3d(0, 0, 0) scale(1);
   }
   33% {
-    transform: translate3d(28px, -18px, 0) scale(1.06);
+    transform: translate3d(32px, -20px, 0) scale(1.07);
   }
   66% {
-    transform: translate3d(-22px, 16px, 0) scale(0.96);
+    transform: translate3d(-24px, 18px, 0) scale(0.95);
   }
 }
 
@@ -86,30 +97,39 @@
   }
 }
 
-@keyframes beam-scan {
+@keyframes magic-border-spin {
   0% {
-    transform: translateX(-100%);
-    opacity: 0;
-  }
-  20% {
-    opacity: 0.9;
-  }
-  80% {
-    opacity: 0.9;
+    --magic-angle: 0deg;
   }
   100% {
-    transform: translateX(220%);
-    opacity: 0;
+    --magic-angle: 360deg;
   }
 }
 
-@keyframes float-gentle {
-  0%,
-  100% {
-    transform: translateY(0px);
+@keyframes shimmer-sweep {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
   }
-  50% {
-    transform: translateY(-6px);
+  100% {
+    transform: translateX(260%) skewX(-20deg);
+  }
+}
+
+@keyframes water-wave {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes step-fill {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
   }
 }
 
@@ -136,6 +156,21 @@
   }
 }
 
+@keyframes pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.75) translateY(4px);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.06) translateY(-1px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
 .animate-aurora {
   animation: aurora-drift 14s ease-in-out infinite;
 }
@@ -145,37 +180,80 @@
 }
 
 .animate-marquee-left {
-  animation: marquee-left 34s linear infinite;
+  animation: marquee-left 36s linear infinite;
 }
 
 .animate-marquee-right {
-  animation: marquee-right 38s linear infinite;
+  animation: marquee-right 40s linear infinite;
 }
 
-.animate-beam {
-  animation: beam-scan 4.5s ease-in-out infinite;
+.animate-water-wave {
+  animation: water-wave 2.4s linear infinite;
 }
 
-.animate-float {
-  animation: float-gentle 5s ease-in-out infinite;
+.animate-step-fill {
+  transform-origin: left center;
+  animation: step-fill 6s linear forwards;
 }
 
 .animate-fade-up {
   animation: fade-up-in 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+.animate-pop-in {
+  animation: pop-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.magic-box-border {
+  background: conic-gradient(
+    from var(--magic-angle),
+    #e4e4e7 0deg,
+    #e4e4e7 240deg,
+    #93c5fd 295deg,
+    #a78bfa 330deg,
+    #e4e4e7 360deg
+  );
+  animation: magic-border-spin 6s linear infinite;
+}
+
+.magic-box-border-active {
+  background: conic-gradient(
+    from var(--magic-angle),
+    #2563eb 0deg,
+    #06b6d4 110deg,
+    #8b5cf6 220deg,
+    #ec4899 300deg,
+    #2563eb 360deg
+  );
+  animation: magic-border-spin 0.65s linear infinite;
+  box-shadow: 0 0 28px -6px rgba(59, 130, 246, 0.42), 0 0 18px -6px rgba(139, 92, 246, 0.32);
+}
+
 .text-tech-gradient {
-  background: linear-gradient(110deg, #111111 0%, #2563eb 35%, #7c3aed 65%, #0891b2 100%);
-  background-size: 220% auto;
+  background: linear-gradient(110deg, #1d4ed8 0%, #7c3aed 38%, #0891b2 72%, #2563eb 100%);
+  background-size: 240% auto;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: shimmer-text 7s ease-in-out infinite;
+  animation: shimmer-text 6.5s ease-in-out infinite;
+}
+
+.btn-shimmer-layer {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.28) 50%,
+    transparent 100%
+  );
+}
+
+.group:hover .btn-shimmer-layer {
+  animation: shimmer-sweep 0.85s ease-in-out forwards;
 }
 
 .marquee-mask {
-  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
-  -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 9%, black 91%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 9%, black 91%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -183,9 +261,12 @@
   .animate-aurora-delayed,
   .animate-marquee-left,
   .animate-marquee-right,
-  .animate-beam,
-  .animate-float,
+  .animate-water-wave,
+  .animate-step-fill,
   .animate-fade-up,
+  .animate-pop-in,
+  .magic-box-border,
+  .magic-box-border-active,
   .text-tech-gradient {
     animation: none !important;
   }
