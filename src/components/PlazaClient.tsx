@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { Bookmark, Clock, Flame, Plus, Search, Sparkles } from "lucide-react";
 import { WorkCard } from "@/components/WorkCard";
@@ -105,9 +106,11 @@ export function PlazaClient({ works }: { works: WorkItem[] }) {
       <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--bg)]/85 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-3">
-            <img
+            <Image
               src="/icon.webp"
               alt="无界造物 WUJIE"
+              width={36}
+              height={36}
               className="h-9 w-9 rounded-xl border border-[var(--border)] object-cover"
             />
             <div>

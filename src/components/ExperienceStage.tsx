@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import QRCode from "qrcode";
@@ -222,9 +224,9 @@ export function ExperienceStage({
 
             <div className="mt-5 rounded-2xl bg-white p-3 shadow-inner">
               {safeWxQrUrl ? (
-                <img src={safeWxQrUrl} alt={`${work.title} 小程序码`} className="h-44 w-44 object-contain" />
+                <Image src={safeWxQrUrl} alt={`${work.title} 小程序码`} width={176} height={176} unoptimized className="h-44 w-44 object-contain" />
               ) : qrDataUrl ? (
-                <img src={qrDataUrl} alt={`${work.title} 体验二维码`} className="h-44 w-44" />
+                <Image src={qrDataUrl} alt={`${work.title} 体验二维码`} width={176} height={176} unoptimized className="h-44 w-44" />
               ) : (
                 <div className="flex h-44 w-44 items-center justify-center text-xs text-zinc-500">
                   生成小程序码中…

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Bookmark, Heart } from "lucide-react";
 import { ExperienceStage } from "@/components/ExperienceStage";
@@ -49,9 +50,11 @@ export function WorkDetailClient({
       <header className="border-b border-[var(--border)] bg-[var(--bg)]/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5">
           <Link href="/" className="flex items-center gap-2.5">
-            <img
+            <Image
               src="/icon.webp"
               alt="无界造物"
+              width={28}
+              height={28}
               className="h-7 w-7 rounded-lg border border-[var(--border)] object-cover"
             />
             <span className="text-sm font-black tracking-tight">无界造物 WUJIE</span>
