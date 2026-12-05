@@ -11,7 +11,7 @@ export function BrandLogo({ compact = false }: { compact?: boolean }) {
           alt="无界造物 WUJIE"
           width={28}
           height={28}
-          className="h-full w-full rounded-[6px] object-cover"
+          priority className="h-full w-full rounded-[6px] object-cover"
         />
       </div>
       <div className="leading-tight">
