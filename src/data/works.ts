@@ -226,7 +226,7 @@ export const WORKS: WorkItem[] = [
     bookmarks: 488,
     createdAt: "2026-12-04T18:20:00Z",
     badgeText: "可在线玩",
-    links: { liveUrl: "https://bento.me/" },
+    links: { liveUrl: "https://bentogrids.com/" },
     highlights: [
       "12 宫格自适应响应式 Bento 布局",
       "所见即所得文案编辑 + 主题色实时预览",
