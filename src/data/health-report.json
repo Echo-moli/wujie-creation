@@ -1,50 +1,50 @@
 {
-  "generatedAt": "2026-12-05T14:02:04.260Z",
+  "generatedAt": "2026-12-05T14:12:34.130Z",
   "checks": {
     "pixel-pomodoro-forest": {
       "status": "healthy",
       "httpStatus": 200,
       "note": "链接可正常访问",
-      "checkedAt": "2026-12-05T14:02:04.260Z"
+      "checkedAt": "2026-12-05T14:12:34.130Z"
     },
     "ai-fridge-chef-miniprogram": {
       "status": "healthy",
-      "checkedAt": "2026-12-05T14:02:04.260Z",
+      "checkedAt": "2026-12-05T14:12:34.130Z",
       "note": "微信小程序口令格式有效"
     },
     "neon-synth-beatpad": {
       "status": "healthy",
       "httpStatus": 200,
       "note": "链接可正常访问",
-      "checkedAt": "2026-12-05T14:02:04.260Z"
+      "checkedAt": "2026-12-05T14:12:34.130Z"
     },
     "expo-habit-card-app": {
       "status": "healthy",
       "httpStatus": 200,
-      "note": "链接可正常访问",
-      "checkedAt": "2026-12-05T14:02:04.260Z"
+      "note": "全部 3 个链接可正常访问",
+      "checkedAt": "2026-12-05T14:12:34.130Z"
     },
     "bento-bio-card-studio": {
       "status": "degraded",
       "httpStatus": 403,
-      "note": "HTTP 403 响应异常",
-      "checkedAt": "2026-12-05T14:02:04.260Z"
+      "note": "liveUrl: HTTP 403 响应异常",
+      "checkedAt": "2026-12-05T14:12:34.130Z"
     },
     "tab-zen-chrome-extension": {
       "status": "healthy",
       "httpStatus": 200,
-      "note": "链接可正常访问",
-      "checkedAt": "2026-12-05T14:02:04.260Z"
+      "note": "全部 2 个链接可正常访问",
+      "checkedAt": "2026-12-05T14:12:34.130Z"
     },
     "prompt-diff-reviewer": {
       "status": "healthy",
       "httpStatus": 200,
       "note": "链接可正常访问",
-      "checkedAt": "2026-12-05T14:02:04.260Z"
+      "checkedAt": "2026-12-05T14:12:34.130Z"
     },
     "cat-cafe-idle-mini": {
       "status": "healthy",
-      "checkedAt": "2026-12-05T14:02:04.260Z",
+      "checkedAt": "2026-12-05T14:12:34.130Z",
       "note": "微信小程序口令格式有效"
     }
   }
