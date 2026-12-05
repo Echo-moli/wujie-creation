@@ -1,6 +1,7 @@
 import { PlazaClient } from "@/components/PlazaClient";
-import { WORKS } from "@/data/works";
+import { workRepository } from "@/lib/repository";
 
 export default function HomePage() {
-  return <PlazaClient works={WORKS} />;
+  const works = workRepository.listWorks();
+  return <PlazaClient works={works} />;
 }

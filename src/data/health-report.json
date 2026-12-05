@@ -1,0 +1,27 @@
+{
+  "generatedAt": "2026-12-05T00:00:00Z",
+  "checks": {
+    "pixel-pomodoro-forest": {
+      "status": "healthy",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-05T00:00:00Z",
+      "note": "Web 体验链接可正常访问"
+    },
+    "ai-fridge-chef-miniprogram": {
+      "status": "healthy",
+      "checkedAt": "2026-12-05T00:00:00Z",
+      "note": "微信小程序口令格式有效"
+    },
+    "prompt-diff-reviewer": {
+      "status": "healthy",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-05T00:00:00Z",
+      "note": "Web 体验链接可正常访问"
+    },
+    "cat-cafe-idle-mini": {
+      "status": "healthy",
+      "checkedAt": "2026-12-05T00:00:00Z",
+      "note": "微信小程序口令格式有效"
+    }
+  }
+}

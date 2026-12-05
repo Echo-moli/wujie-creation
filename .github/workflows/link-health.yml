@@ -1,0 +1,36 @@
+name: Link Health Monitor
+
+on:
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check-links:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run link & TestFlight health check
+        run: node scripts/check-links.mjs
+
+      - name: Commit updated health report if changed
+        run: |
+          if [ -n "$(git status --porcelain src/data/health-report.json)" ]; then
+            git config user.name "wujie-bot"
+            git config user.email "actions@users.noreply.github.com"
+            git add src/data/health-report.json
+            git commit -m "chore(health): update daily link health report"
+            git push
+          else
+            echo "No health changes detected."
+          fi

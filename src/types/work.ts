@@ -1,6 +1,7 @@
 export type WorkType = "web" | "miniprogram" | "app" | "extension";
 export type ToolName = "Cursor" | "Lovable" | "Bolt.new" | "Claude Code" | "v0" | "Expo";
 export type SceneCategory = "效率工具" | "创意小游戏" | "高颜值 UI" | "AI 套壳实用派";
+export type HealthStatus = "healthy" | "degraded" | "expired" | "unknown";
 
 export interface PromptStep {
   step: number;
@@ -28,6 +29,14 @@ export interface WorkLinks {
   sourceUrl?: string;
 }
 
+export interface WorkHealth {
+  status: HealthStatus;
+  httpStatus?: number;
+  checkedAt: string;
+  note?: string;
+  testFlightWarning?: boolean;
+}
+
 export interface WorkItem {
   id: number;
   slug: string;
@@ -50,4 +59,46 @@ export interface WorkItem {
   promptSteps: PromptStep[];
   ruleFiles?: RuleFile[];
   highlights: string[];
+  health?: WorkHealth;
+  isLocalDraft?: boolean;
+}
+
+export interface ExtractedRecipe {
+  title: string;
+  summary: string;
+  type: WorkType;
+  scene: SceneCategory;
+  tools: ToolName[];
+  model: string;
+  duration: string;
+  turns: number;
+  highlights: string[];
+  promptSteps: PromptStep[];
+  ruleFiles: RuleFile[];
+}
+
+export interface WorkSubmissionInput {
+  title: string;
+  summary: string;
+  type: WorkType;
+  scene: SceneCategory;
+  tools: ToolName[];
+  model: string;
+  duration: string;
+  turns?: number;
+  author: string;
+  authorHandle?: string;
+  links: WorkLinks;
+  highlights: string[];
+  promptSteps: PromptStep[];
+  ruleFiles?: RuleFile[];
+}
+
+export interface CreatorProfile {
+  handle: string;
+  displayName: string;
+  works: WorkItem[];
+  totalLikes: number;
+  totalBookmarks: number;
+  topTools: ToolName[];
 }
