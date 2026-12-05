@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --bg: #101013;
+  --surface: #1b1b20;
+  --surface-alt: #24242b;
+  --text: #f5f5ef;
+  --dim: #a8a8b0;
+  --border: #2e2e36;
+  --accent: #b8f135;
+  --accent-ink: #131503;
+  --coral: #ff6b4a;
+  --radius: 14px;
+}
+
+@layer base {
+  html,
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family:
+      "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+      system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button,
+  [role="button"] {
+    cursor: pointer;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

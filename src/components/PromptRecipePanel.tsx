@@ -1,0 +1,271 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import {
+  Check,
+  ChevronDown,
+  ChevronUp,
+  Code2,
+  Copy,
+  Download,
+  ExternalLink,
+  Sparkles,
+  Wand2,
+} from "lucide-react";
+import { TOOL_AFFILIATES } from "@/data/affiliates";
+import { applyVariables, extractVariables } from "@/lib/utils";
+import type { WorkItem } from "@/types/work";
+
+function HighlightedPrompt({
+  text,
+  variables,
+}: {
+  text: string;
+  variables: Record<string, string>;
+}) {
+  const parts = text.split(/(\{\{[^{}]+\}\})/g);
+  return (
+    <p className="whitespace-pre-wrap text-sm leading-relaxed text-[var(--text)]/90">
+      {parts.map((part, idx) => {
+        const match = part.match(/^\{\{([^{}]+)\}\}$/);
+        if (!match) return <span key={idx}>{part}</span>;
+        const key = match[1].trim();
+        const custom = variables[key]?.trim();
+        return (
+          <mark
+            key={idx}
+            className="mx-0.5 rounded bg-[var(--accent)]/20 px-1.5 py-0.5 font-semibold text-[var(--accent)]"
+          >
+            {custom || key}
+          </mark>
+        );
+      })}
+    </p>
+  );
+}
+
+export function PromptRecipePanel({ work }: { work: WorkItem }) {
+  const [openSteps, setOpenSteps] = useState<Set<number>>(
+    () => new Set(work.promptSteps.map((s) => s.step)),
+  );
+  const [copiedStep, setCopiedStep] = useState<number | null>(null);
+  const [activeRuleIdx, setActiveRuleIdx] = useState(0);
+  const [copiedRule, setCopiedRule] = useState(false);
+
+  const detectedVars = useMemo(
+    () => extractVariables(work.promptSteps.map((s) => s.prompt)),
+    [work.promptSteps],
+  );
+  const [varValues, setVarValues] = useState<Record<string, string>>({});
+
+  function toggleStep(step: number) {
+    setOpenSteps((prev) => {
+      const next = new Set(prev);
+      if (next.has(step)) next.delete(step);
+      else next.add(step);
+      return next;
+    });
+  }
+
+  async function copyStep(step: number, rawPrompt: string) {
+    const resolved = applyVariables(rawPrompt, varValues);
+    try {
+      await navigator.clipboard.writeText(resolved);
+      setCopiedStep(step);
+      setTimeout(() => setCopiedStep(null), 2000);
+    } catch {}
+  }
+
+  const ruleFiles = work.ruleFiles ?? [];
+  const currentRule = ruleFiles[activeRuleIdx];
+
+  async function copyRule() {
+    if (!currentRule) return;
+    try {
+      await navigator.clipboard.writeText(currentRule.content);
+      setCopiedRule(true);
+      setTimeout(() => setCopiedRule(false), 2000);
+    } catch {}
+  }
+
+  function downloadRule() {
+    if (!currentRule) return;
+    const blob = new Blob([currentRule.content], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = currentRule.filename;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  return (
+    <aside className="flex flex-col gap-4">
+      <div className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4">
+        <h1 className="text-xl font-black tracking-tight">{work.title}</h1>
+        <p className="mt-1 text-sm text-[var(--dim)]">{work.summary}</p>
+
+        <div className="mt-3.5 flex flex-wrap items-center gap-2">
+          {work.tools.map((tool) => {
+            const aff = TOOL_AFFILIATES[tool];
+            return (
+              <a
+                key={tool}
+                href={aff.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={aff.tagline}
+                className="inline-flex items-center gap-1 rounded-full border border-[var(--accent)]/40 bg-[var(--accent)]/10 px-3 py-1 text-xs font-bold text-[var(--accent)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--accent-ink)]"
+              >
+                使用同款 {tool}
+                <ExternalLink className="h-3 w-3" aria-hidden />
+              </a>
+            );
+          })}
+          <span className="rounded-full bg-[var(--surface-alt)] px-2.5 py-1 text-xs font-medium text-[var(--dim)]">
+            {work.model}
+          </span>
+          <span className="rounded-full bg-[var(--surface-alt)] px-2.5 py-1 text-xs font-medium text-[var(--dim)]">
+            {work.duration} · {work.turns} 轮对话
+          </span>
+        </div>
+
+        <ul className="mt-3.5 space-y-1.5 border-t border-[var(--border)]/70 pt-3 text-xs text-[var(--dim)]">
+          {work.highlights.map((item, i) => (
+            <li key={i} className="flex items-start gap-2">
+              <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent)]" aria-hidden />
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {detectedVars.length > 0 ? (
+        <div className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4">
+          <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[var(--accent)]">
+            <Wand2 className="h-3.5 w-3.5" aria-hidden />
+            填空式变量替换（改完直接复制下面 Prompt）
+          </div>
+          <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {detectedVars.map((v) => (
+              <label key={v} className="block">
+                <span className="text-[11px] font-medium text-[var(--dim)]">替换「{v}」为：</span>
+                <input
+                  type="text"
+                  value={varValues[v] ?? ""}
+                  onChange={(e) => setVarValues((prev) => ({ ...prev, [v]: e.target.value }))}
+                  placeholder={v}
+                  className="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-xs text-[var(--text)] placeholder:text-[var(--dim)]/60 focus:border-[var(--accent)] focus:outline-none"
+                />
+              </label>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      <div className="space-y-2.5">
+        {work.promptSteps.map((step) => {
+          const isOpen = openSteps.has(step.step);
+          const isCopied = copiedStep === step.step;
+          return (
+            <div key={step.step} className="overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)]">
+              <div className="flex items-center justify-between gap-2 px-4 py-3">
+                <button type="button" onClick={() => toggleStep(step.step)} className="flex flex-1 items-center gap-2 text-left">
+                  <span className="rounded bg-[var(--surface-alt)] px-2 py-0.5 text-[11px] font-bold text-[var(--accent)]">
+                    {step.stage}
+                  </span>
+                  <span className="text-sm font-bold text-[var(--text)]">{step.title}</span>
+                  {isOpen ? (
+                    <ChevronUp className="ml-auto h-4 w-4 shrink-0 text-[var(--dim)]" />
+                  ) : (
+                    <ChevronDown className="ml-auto h-4 w-4 shrink-0 text-[var(--dim)]" />
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => copyStep(step.step, step.prompt)}
+                  className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 text-xs font-bold text-[var(--text)] hover:border-[var(--accent)]"
+                >
+                  {isCopied ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 text-[var(--accent)]" />
+                      已复制
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5" />
+                      复制
+                    </>
+                  )}
+                </button>
+              </div>
+
+              {isOpen ? (
+                <div className="border-t border-[var(--border)]/70 bg-[var(--bg)]/50 px-4 py-3">
+                  <HighlightedPrompt text={step.prompt} variables={varValues} />
+                  {step.tip ? (
+                    <p className="mt-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-alt)]/60 px-3 py-2 text-xs text-[var(--dim)]">
+                      💡 避坑提示：{step.tip}
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
+            </div>
+          );
+        })}
+      </div>
+
+      {ruleFiles.length > 0 && currentRule ? (
+        <div className="overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] px-4 py-2.5">
+            <div className="flex items-center gap-2">
+              <Code2 className="h-4 w-4 text-[var(--accent)]" aria-hidden />
+              <span className="text-xs font-extrabold">全局规则文件</span>
+              <div className="flex gap-1">
+                {ruleFiles.map((rf, idx) => (
+                  <button
+                    key={rf.filename}
+                    type="button"
+                    onClick={() => setActiveRuleIdx(idx)}
+                    className="rounded-md px-2 py-0.5 text-xs font-bold"
+                    style={
+                      idx === activeRuleIdx
+                        ? { background: "var(--accent)", color: "var(--accent-ink)" }
+                        : { background: "var(--surface-alt)", color: "var(--dim)" }
+                    }
+                  >
+                    {rf.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={copyRule}
+                className="inline-flex items-center gap-1 rounded-full bg-[var(--surface-alt)] px-2.5 py-1 text-xs font-bold text-[var(--text)] hover:bg-[var(--border)]"
+              >
+                {copiedRule ? <Check className="h-3 w-3 text-[var(--accent)]" /> : <Copy className="h-3 w-3" />}
+                {copiedRule ? "已复制" : "复制"}
+              </button>
+              <button
+                type="button"
+                onClick={downloadRule}
+                className="inline-flex items-center gap-1 rounded-full bg-[var(--surface-alt)] px-2.5 py-1 text-xs font-bold text-[var(--text)] hover:bg-[var(--border)]"
+              >
+                <Download className="h-3 w-3" />
+                下载
+              </button>
+            </div>
+          </div>
+
+          <pre className="overflow-x-auto bg-[#0b0b0e] p-4 text-xs leading-relaxed text-[var(--text)]/85">
+            <code>{currentRule.content}</code>
+          </pre>
+        </div>
+      ) : null}
+    </aside>
+  );
+}
