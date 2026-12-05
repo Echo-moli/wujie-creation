@@ -1,17 +1,21 @@
 @import "tailwindcss";
 
 :root {
-  color-scheme: dark;
-  --bg: #101013;
-  --surface: #1b1b20;
-  --surface-alt: #24242b;
-  --text: #f5f5ef;
-  --dim: #a8a8b0;
-  --border: #2e2e36;
-  --accent: #b8f135;
-  --accent-ink: #131503;
-  --coral: #ff6b4a;
-  --radius: 14px;
+  color-scheme: light;
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --surface-alt: #f4f4f5;
+  --surface-hover: #f9fafb;
+  --text: #111111;
+  --text-secondary: #3f3f46;
+  --dim: #71717a;
+  --border: #e4e4e7;
+  --border-strong: #d4d4d8;
+  --accent: #111111;
+  --accent-ink: #ffffff;
+  --accent-hover: #27272a;
+  --coral: #e11d48;
+  --radius: 12px;
 }
 
 @layer base {
@@ -20,15 +24,21 @@
     background: var(--bg);
     color: var(--text);
     font-family:
-      "Avenir Next", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
-      system-ui, sans-serif;
+      -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+      "Microsoft YaHei", "Segoe UI", Roboto, system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   button,
   [role="button"] {
     cursor: pointer;
   }
+}
+
+.bg-dot-grid {
+  background-image: radial-gradient(#d4d4d8 1px, transparent 1px);
+  background-size: 16px 16px;
 }
 
 .no-scrollbar::-webkit-scrollbar {

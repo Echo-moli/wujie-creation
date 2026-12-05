@@ -26,7 +26,7 @@ function HighlightedPrompt({
 }) {
   const parts = text.split(/(\{\{[^{}]+\}\})/g);
   return (
-    <p className="whitespace-pre-wrap text-sm leading-relaxed text-[var(--text)]/90">
+    <p className="whitespace-pre-wrap text-sm leading-relaxed text-zinc-800">
       {parts.map((part, idx) => {
         const match = part.match(/^\{\{([^{}]+)\}\}$/);
         if (!match) return <span key={idx}>{part}</span>;
@@ -35,7 +35,7 @@ function HighlightedPrompt({
         return (
           <mark
             key={idx}
-            className="mx-0.5 rounded bg-[var(--accent)]/20 px-1.5 py-0.5 font-semibold text-[var(--accent)]"
+            className="mx-0.5 rounded bg-amber-100 px-1.5 py-0.5 font-semibold text-amber-950"
           >
             {custom || key}
           </mark>
@@ -125,18 +125,18 @@ export function PromptRecipePanel({ work }: { work: WorkItem }) {
 
   return (
     <aside className="flex flex-col gap-4">
-      <div className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4">
-        <h1 className="text-xl font-black tracking-tight">{work.title}</h1>
-        <p className="mt-1 text-sm text-[var(--dim)]">{work.summary}</p>
+      <div className="rounded-[var(--radius)] border border-[var(--border)] bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+        <h1 className="text-xl font-bold tracking-tight text-zinc-900">{work.title}</h1>
+        <p className="mt-1.5 text-sm leading-relaxed text-[var(--dim)]">{work.summary}</p>
 
-        <div className="mt-3.5 flex flex-wrap items-center gap-2">
+        <div className="mt-3.5 flex flex-wrap items-center gap-1.5">
           {work.tools.map((tool) => {
             const info = TOOL_REGISTRY[tool];
             if (!info?.url) {
               return (
                 <span
                   key={tool}
-                  className="inline-flex items-center rounded-full border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-1 text-xs font-bold text-[var(--text)]"
+                  className="inline-flex items-center rounded-md bg-zinc-900 px-2.5 py-1 text-xs font-semibold text-white"
                 >
                   {tool}
                 </span>
@@ -149,35 +149,37 @@ export function PromptRecipePanel({ work }: { work: WorkItem }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 title={info.tagline}
-                className="inline-flex items-center gap-1 rounded-full border border-[var(--accent)]/40 bg-[var(--accent)]/10 px-3 py-1 text-xs font-bold text-[var(--accent)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--accent-ink)]"
+                className="inline-flex items-center gap-1 rounded-md bg-zinc-900 px-2.5 py-1 text-xs font-semibold text-white transition-colors hover:bg-zinc-700"
               >
                 同款工具：{tool}
-                <ExternalLink className="h-3 w-3" aria-hidden />
+                <ExternalLink className="h-3 w-3 opacity-80" aria-hidden />
               </a>
             );
           })}
-          <span className="rounded-full bg-[var(--surface-alt)] px-2.5 py-1 text-xs font-medium text-[var(--dim)]">
+          <span className="rounded-md border border-[var(--border)] bg-[var(--surface-alt)] px-2.5 py-1 text-xs font-medium text-zinc-700">
             模型：{work.model}
           </span>
-          <span className="rounded-full bg-[var(--surface-alt)] px-2.5 py-1 text-xs font-medium text-[var(--dim)]">
+          <span className="rounded-md border border-[var(--border)] bg-white px-2.5 py-1 text-xs font-medium text-zinc-500">
             耗时 {work.duration} · 约 {work.turns} 轮对话
           </span>
         </div>
 
-        <ul className="mt-3.5 space-y-1.5 border-t border-[var(--border)]/70 pt-3 text-xs text-[var(--dim)]">
-          {work.highlights.map((item, i) => (
-            <li key={i} className="flex items-start gap-2">
-              <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent)]" aria-hidden />
-              <span>{item}</span>
-            </li>
-          ))}
-        </ul>
+        {work.highlights.length > 0 ? (
+          <ul className="mt-3.5 space-y-1.5 border-t border-zinc-100 pt-3 text-xs text-zinc-600">
+            {work.highlights.map((item, i) => (
+              <li key={i} className="flex items-start gap-2">
+                <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-zinc-500" aria-hidden />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
 
-        <div className="mt-3.5 flex flex-wrap gap-2 border-t border-[var(--border)]/70 pt-3">
+        <div className="mt-4 flex flex-wrap gap-2 border-t border-zinc-100 pt-3.5">
           <button
             type="button"
             onClick={copyAllSteps}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-3.5 py-1.5 text-xs font-extrabold text-[var(--accent-ink)]"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-1.5 text-xs font-semibold text-[var(--accent-ink)] transition-colors hover:bg-[var(--accent-hover)]"
           >
             {copiedAll ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
             {copiedAll ? "已复制全部步骤" : "一键复制全部步骤"}
@@ -185,7 +187,7 @@ export function PromptRecipePanel({ work }: { work: WorkItem }) {
           <button
             type="button"
             onClick={downloadMarkdownRecipe}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-alt)] px-3.5 py-1.5 text-xs font-bold text-[var(--text)] hover:bg-[var(--border)]"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-700 transition-colors hover:bg-[var(--surface-alt)]"
           >
             <Download className="h-3.5 w-3.5" />
             保存文字版教程
@@ -194,12 +196,12 @@ export function PromptRecipePanel({ work }: { work: WorkItem }) {
       </div>
 
       {detectedVars.length > 0 ? (
-        <div className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4">
-          <div className="flex items-center gap-1.5 text-xs font-extrabold text-[var(--accent)]">
-            <Wand2 className="h-3.5 w-3.5" aria-hidden />
+        <div className="rounded-[var(--radius)] border border-[var(--border)] bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+          <div className="flex items-center gap-1.5 text-xs font-bold text-zinc-900">
+            <Wand2 className="h-3.5 w-3.5 text-zinc-600" aria-hidden />
             改几个词，变成你自己的版本（改完直接复制下面步骤）
           </div>
-          <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {detectedVars.map((v) => (
               <label key={v} className="block">
                 <span className="text-[11px] font-medium text-[var(--dim)]">把「{v}」换成：</span>
@@ -208,7 +210,7 @@ export function PromptRecipePanel({ work }: { work: WorkItem }) {
                   value={varValues[v] ?? ""}
                   onChange={(e) => setVarValues((prev) => ({ ...prev, [v]: e.target.value }))}
                   placeholder={v}
-                  className="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-xs text-[var(--text)] placeholder:text-[var(--dim)]/60 focus:border-[var(--accent)] focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-[var(--border)] bg-[#fafafa] px-2.5 py-1.5 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:bg-white focus:outline-none"
                 />
               </label>
             ))}
@@ -221,28 +223,35 @@ export function PromptRecipePanel({ work }: { work: WorkItem }) {
           const isOpen = openSteps.has(step.step);
           const isCopied = copiedStep === step.step;
           return (
-            <div key={step.step} className="overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)]">
+            <div
+              key={step.step}
+              className="overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.02)]"
+            >
               <div className="flex items-center justify-between gap-2 px-4 py-3">
-                <button type="button" onClick={() => toggleStep(step.step)} className="flex flex-1 items-center gap-2 text-left">
-                  <span className="rounded bg-[var(--surface-alt)] px-2 py-0.5 text-[11px] font-bold text-[var(--accent)]">
+                <button
+                  type="button"
+                  onClick={() => toggleStep(step.step)}
+                  className="flex flex-1 items-center gap-2 text-left"
+                >
+                  <span className="rounded bg-[var(--surface-alt)] px-2 py-0.5 text-[11px] font-semibold text-zinc-700">
                     {step.stage}
                   </span>
-                  <span className="text-sm font-bold text-[var(--text)]">{step.title}</span>
+                  <span className="text-sm font-bold text-zinc-900">{step.title}</span>
                   {isOpen ? (
-                    <ChevronUp className="ml-auto h-4 w-4 shrink-0 text-[var(--dim)]" />
+                    <ChevronUp className="ml-auto h-4 w-4 shrink-0 text-zinc-400" />
                   ) : (
-                    <ChevronDown className="ml-auto h-4 w-4 shrink-0 text-[var(--dim)]" />
+                    <ChevronDown className="ml-auto h-4 w-4 shrink-0 text-zinc-400" />
                   )}
                 </button>
 
                 <button
                   type="button"
                   onClick={() => copyStep(step.step, step.prompt)}
-                  className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 text-xs font-bold text-[var(--text)] hover:border-[var(--accent)]"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[var(--border)] bg-white px-2.5 py-1 text-xs font-semibold text-zinc-700 transition-colors hover:border-zinc-400 hover:text-zinc-900"
                 >
                   {isCopied ? (
                     <>
-                      <Check className="h-3.5 w-3.5 text-[var(--accent)]" />
+                      <Check className="h-3.5 w-3.5 text-emerald-600" />
                       已复制
                     </>
                   ) : (
@@ -255,10 +264,10 @@ export function PromptRecipePanel({ work }: { work: WorkItem }) {
               </div>
 
               {isOpen ? (
-                <div className="border-t border-[var(--border)]/70 bg-[var(--bg)]/50 px-4 py-3">
+                <div className="border-t border-zinc-100 bg-[#fafafa] px-4 py-3.5">
                   <HighlightedPrompt text={step.prompt} variables={varValues} />
                   {step.tip ? (
-                    <p className="mt-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-alt)]/60 px-3 py-2 text-xs text-[var(--dim)]">
+                    <p className="mt-3 rounded-lg border border-amber-200/80 bg-amber-50/70 px-3 py-2 text-xs text-amber-900">
                       💡 避坑小贴士：{step.tip}
                     </p>
                   ) : null}
@@ -270,23 +279,22 @@ export function PromptRecipePanel({ work }: { work: WorkItem }) {
       </div>
 
       {ruleFiles.length > 0 && currentRule ? (
-        <div className="overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)]">
+        <div className="overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] px-4 py-2.5">
             <div className="flex items-center gap-2">
-              <Code2 className="h-4 w-4 text-[var(--accent)]" aria-hidden />
-              <span className="text-xs font-extrabold">给 AI 的长期要求（规则文件）</span>
+              <Code2 className="h-4 w-4 text-zinc-600" aria-hidden />
+              <span className="text-xs font-bold text-zinc-900">给 AI 的长期要求（规则文件）</span>
               <div className="flex gap-1">
                 {ruleFiles.map((rf, idx) => (
                   <button
                     key={rf.filename}
                     type="button"
                     onClick={() => setActiveRuleIdx(idx)}
-                    className="rounded-md px-2 py-0.5 text-xs font-bold"
-                    style={
+                    className={`rounded-md px-2 py-0.5 text-xs font-semibold transition-colors ${
                       idx === activeRuleIdx
-                        ? { background: "var(--accent)", color: "var(--accent-ink)" }
-                        : { background: "var(--surface-alt)", color: "var(--dim)" }
-                    }
+                        ? "bg-zinc-900 text-white"
+                        : "bg-[var(--surface-alt)] text-zinc-600 hover:text-zinc-900"
+                    }`}
                   >
                     {rf.label}
                   </button>
@@ -298,15 +306,15 @@ export function PromptRecipePanel({ work }: { work: WorkItem }) {
               <button
                 type="button"
                 onClick={copyRule}
-                className="inline-flex items-center gap-1 rounded-full bg-[var(--surface-alt)] px-2.5 py-1 text-xs font-bold text-[var(--text)] hover:bg-[var(--border)]"
+                className="inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-white px-2.5 py-1 text-xs font-semibold text-zinc-700 hover:bg-[var(--surface-alt)]"
               >
-                {copiedRule ? <Check className="h-3 w-3 text-[var(--accent)]" /> : <Copy className="h-3 w-3" />}
+                {copiedRule ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />}
                 {copiedRule ? "已复制" : "复制"}
               </button>
               <button
                 type="button"
                 onClick={downloadRule}
-                className="inline-flex items-center gap-1 rounded-full bg-[var(--surface-alt)] px-2.5 py-1 text-xs font-bold text-[var(--text)] hover:bg-[var(--border)]"
+                className="inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-white px-2.5 py-1 text-xs font-semibold text-zinc-700 hover:bg-[var(--surface-alt)]"
               >
                 <Download className="h-3 w-3" />
                 下载
@@ -314,7 +322,7 @@ export function PromptRecipePanel({ work }: { work: WorkItem }) {
             </div>
           </div>
 
-          <pre className="overflow-x-auto bg-[#0b0b0e] p-4 text-xs leading-relaxed text-[var(--text)]/85">
+          <pre className="overflow-x-auto bg-[#fafafa] p-4 font-mono text-xs leading-relaxed text-zinc-800">
             <code>{currentRule.content}</code>
           </pre>
         </div>
