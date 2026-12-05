@@ -193,21 +193,22 @@ function coerceExtractedRecipe(raw: unknown, fallback: ExtractedRecipe): Extract
     : [];
 
   const stepsRaw = Array.isArray(obj.promptSteps) ? obj.promptSteps : [];
-  const promptSteps: PromptStep[] = stepsRaw
-    .map((item, idx) => {
-      if (!item || typeof item !== "object") return null;
-      const s = item as Record<string, unknown>;
-      const prompt = typeof s.prompt === "string" ? s.prompt.trim() : "";
-      if (!prompt) return null;
-      return {
-        step: idx + 1,
-        stage: typeof s.stage === "string" && s.stage.trim() ? s.stage.trim() : `Step ${idx + 1}`,
-        title: typeof s.title === "string" && s.title.trim() ? s.title.trim() : `步骤 ${idx + 1}`,
-        prompt,
-        tip: typeof s.tip === "string" && s.tip.trim() ? s.tip.trim() : undefined,
-      };
-    })
-    .filter((s): s is PromptStep => s !== null);
+  const promptSteps: PromptStep[] = [];
+  for (const item of stepsRaw) {
+    if (!item || typeof item !== "object") continue;
+    const s = item as Record<string, unknown>;
+    const prompt = typeof s.prompt === "string" ? s.prompt.trim() : "";
+    if (!prompt) continue;
+    const idx = promptSteps.length;
+    const tip = typeof s.tip === "string" && s.tip.trim() ? s.tip.trim() : undefined;
+    promptSteps.push({
+      step: idx + 1,
+      stage: typeof s.stage === "string" && s.stage.trim() ? s.stage.trim() : `Step ${idx + 1}`,
+      title: typeof s.title === "string" && s.title.trim() ? s.title.trim() : `步骤 ${idx + 1}`,
+      prompt,
+      ...(tip ? { tip } : {}),
+    });
+  }
 
   return {
     title: typeof obj.title === "string" && obj.title.trim() ? obj.title.trim().slice(0, 60) : fallback.title,
