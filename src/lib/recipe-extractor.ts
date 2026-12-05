@@ -180,6 +180,15 @@ export function extractRecipeHeuristic(rawText: string): ExtractedRecipe {
   };
 }
 
+function parseJsonLoosely(text: string): unknown {
+  const cleaned = text
+    .trim()
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/\s*```$/i, "")
+    .trim();
+  return JSON.parse(cleaned);
+}
+
 function coerceExtractedRecipe(raw: unknown, fallback: ExtractedRecipe): ExtractedRecipe {
   if (!raw || typeof raw !== "object") return fallback;
   const obj = raw as Record<string, unknown>;
@@ -210,6 +219,13 @@ function coerceExtractedRecipe(raw: unknown, fallback: ExtractedRecipe): Extract
     });
   }
 
+  const parsedHighlights = Array.isArray(obj.highlights)
+    ? obj.highlights
+        .filter((h): h is string => typeof h === "string" && h.trim().length > 0)
+        .map((h) => h.trim())
+        .slice(0, 5)
+    : [];
+
   return {
     title: typeof obj.title === "string" && obj.title.trim() ? obj.title.trim().slice(0, 60) : fallback.title,
     summary:
@@ -223,9 +239,7 @@ function coerceExtractedRecipe(raw: unknown, fallback: ExtractedRecipe): Extract
     duration:
       typeof obj.duration === "string" && obj.duration.trim() ? obj.duration.trim() : fallback.duration,
     turns: typeof obj.turns === "number" && obj.turns > 0 ? Math.round(obj.turns) : fallback.turns,
-    highlights: Array.isArray(obj.highlights)
-      ? obj.highlights.filter((h): h is string => typeof h === "string" && h.trim().length > 0).slice(0, 5)
-      : fallback.highlights,
+    highlights: parsedHighlights.length > 0 ? parsedHighlights : fallback.highlights,
     promptSteps: promptSteps.length > 0 ? promptSteps : fallback.promptSteps,
     ruleFiles: fallback.ruleFiles,
   };
@@ -239,6 +253,7 @@ export async function extractRecipeWithAI(rawText: string): Promise<{
   const heuristic = extractRecipeHeuristic(rawText);
   const geminiKey = process.env.GEMINI_API_KEY?.trim();
   const openaiKey = process.env.OPENAI_API_KEY?.trim();
+  const warnings: string[] = [];
 
   const systemInstruction =
     "你是无界造物 WUJIE 的 Prompt 配方提炼专家。请将用户粘贴的原始 AI 编程聊天记录提炼为严格 JSON，字段包含 title, summary, type(web|miniprogram|app|extension), scene(效率工具|创意小游戏|高颜值 UI|AI 套壳实用派), tools(Cursor|Lovable|Bolt.new|Claude Code|v0|Expo 数组), model, duration, turns, highlights(字符串数组), promptSteps([{step, stage, title, prompt, tip}])。请在 prompt 中将关键主题词改写为 {{变量}} 占位符。";
@@ -264,17 +279,16 @@ export async function extractRecipeWithAI(rawText: string): Promise<{
         const text = json.candidates?.[0]?.content?.parts?.[0]?.text;
         if (text) {
           return {
-            recipe: coerceExtractedRecipe(JSON.parse(text), heuristic),
+            recipe: coerceExtractedRecipe(parseJsonLoosely(text), heuristic),
             mode: "gemini",
           };
         }
+        warnings.push("Gemini API 返回内容为空。");
+      } else {
+        warnings.push(`Gemini API 返回 HTTP ${resp.status}。`);
       }
     } catch {
-      return {
-        recipe: heuristic,
-        mode: "heuristic",
-        warning: "Gemini API 调用超时或失败，已自动降级为本地启发式提炼引擎。",
-      };
+      warnings.push("Gemini API 调用超时或解析失败。");
     }
   }
 
@@ -304,22 +318,25 @@ export async function extractRecipeWithAI(rawText: string): Promise<{
         const text = json.choices?.[0]?.message?.content;
         if (text) {
           return {
-            recipe: coerceExtractedRecipe(JSON.parse(text), heuristic),
+            recipe: coerceExtractedRecipe(parseJsonLoosely(text), heuristic),
             mode: "openai",
+            ...(warnings.length > 0 ? { warning: `${warnings.join(" ")} 已自动切换至 OpenAI。` } : {}),
           };
         }
+        warnings.push("OpenAI API 返回内容为空。");
+      } else {
+        warnings.push(`OpenAI API 返回 HTTP ${resp.status}。`);
       }
     } catch {
-      return {
-        recipe: heuristic,
-        mode: "heuristic",
-        warning: "OpenAI API 调用失败，已自动降级为本地启发式提炼引擎。",
-      };
+      warnings.push("OpenAI API 调用超时或解析失败。");
     }
   }
 
   return {
     recipe: heuristic,
     mode: "heuristic",
+    ...(warnings.length > 0
+      ? { warning: `${warnings.join(" ")} 已自动降级为本地启发式提炼引擎。` }
+      : {}),
   };
 }

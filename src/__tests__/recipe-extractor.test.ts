@@ -1,7 +1,20 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { extractRecipeHeuristic, extractRecipeWithAI } from "@/lib/recipe-extractor";
 
 describe("recipe-extractor", () => {
+  const origGemini = process.env.GEMINI_API_KEY;
+  const origOpenAI = process.env.OPENAI_API_KEY;
+  const origFetch = globalThis.fetch;
+
+  afterEach(() => {
+    if (origGemini === undefined) delete process.env.GEMINI_API_KEY;
+    else process.env.GEMINI_API_KEY = origGemini;
+    if (origOpenAI === undefined) delete process.env.OPENAI_API_KEY;
+    else process.env.OPENAI_API_KEY = origOpenAI;
+    globalThis.fetch = origFetch;
+    vi.restoreAllMocks();
+  });
+
   it("extracts multi-turn chat log into structured steps, tools, and rule files", () => {
     const raw = `
 User: 用 Cursor 和 Tailwind 做一个「极简播客剪辑器」Web 工具，支持波形预览。
@@ -35,19 +48,96 @@ User: 修复 Safari AudioContext 自动播放被拦截的问题。
   });
 
   it("falls back cleanly to heuristic mode when no API keys are configured", async () => {
-    const origGemini = process.env.GEMINI_API_KEY;
-    const origOpenAI = process.env.OPENAI_API_KEY;
     delete process.env.GEMINI_API_KEY;
     delete process.env.OPENAI_API_KEY;
 
-    try {
-      const res = await extractRecipeWithAI("用 Lovable 做一个高颜值 UI 个人作品集网站");
-      expect(res.mode).toBe("heuristic");
-      expect(res.recipe.tools).toContain("Lovable");
-      expect(res.recipe.promptSteps.length).toBeGreaterThanOrEqual(1);
-    } finally {
-      if (origGemini) process.env.GEMINI_API_KEY = origGemini;
-      if (origOpenAI) process.env.OPENAI_API_KEY = origOpenAI;
-    }
+    const res = await extractRecipeWithAI("用 Lovable 做一个高颜值 UI 个人作品集网站");
+    expect(res.mode).toBe("heuristic");
+    expect(res.warning).toBeUndefined();
+    expect(res.recipe.tools).toContain("Lovable");
+    expect(res.recipe.promptSteps.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("parses fenced JSON from Gemini and preserves fallback highlights when empty", async () => {
+    process.env.GEMINI_API_KEY = "test-gemini-key";
+    delete process.env.OPENAI_API_KEY;
+
+    globalThis.fetch = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          candidates: [
+            {
+              content: {
+                parts: [
+                  {
+                    text: '```json\n{"title":"AI 播客工作台","summary":"支持波形预览的极简播客工具","type":"web","scene":"效率工具","tools":["Cursor"],"highlights":[],"promptSteps":[{"step":1,"stage":"Step 1","title":"初始化","prompt":"构建 {{播客工作台}}"}]}\n```',
+                  },
+                ],
+              },
+            },
+          ],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      ),
+    );
+
+    const res = await extractRecipeWithAI("用 Cursor 做一个播客剪辑工具");
+    expect(res.mode).toBe("gemini");
+    expect(res.recipe.title).toBe("AI 播客工作台");
+    expect(res.recipe.highlights.length).toBeGreaterThan(0);
+  });
+
+  it("falls through from Gemini HTTP 429 to OpenAI and surfaces a warning", async () => {
+    process.env.GEMINI_API_KEY = "test-gemini-key";
+    process.env.OPENAI_API_KEY = "test-openai-key";
+
+    const mockFetch = vi
+      .fn()
+      .mockResolvedValueOnce(new Response("rate limited", { status: 429 }))
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            choices: [
+              {
+                message: {
+                  content: JSON.stringify({
+                    title: "OpenAI 兜底配方",
+                    summary: "由 OpenAI 接管提炼的实战配方",
+                    type: "web",
+                    scene: "效率工具",
+                    tools: ["Cursor"],
+                    promptSteps: [{ step: 1, stage: "Step 1", title: "冷启动", prompt: "搭建 {{工具}}" }],
+                  }),
+                },
+              },
+            ],
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        ),
+      );
+    globalThis.fetch = mockFetch;
+
+    const res = await extractRecipeWithAI("用 Cursor 做一个极简网页小工具");
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+    expect(res.mode).toBe("openai");
+    expect(res.recipe.title).toBe("OpenAI 兜底配方");
+    expect(res.warning).toContain("429");
+  });
+
+  it("falls through from Gemini network error to heuristic with warning when OpenAI also fails", async () => {
+    process.env.GEMINI_API_KEY = "test-gemini-key";
+    process.env.OPENAI_API_KEY = "test-openai-key";
+
+    const mockFetch = vi
+      .fn()
+      .mockRejectedValueOnce(new Error("timeout"))
+      .mockResolvedValueOnce(new Response("error", { status: 503 }));
+    globalThis.fetch = mockFetch;
+
+    const res = await extractRecipeWithAI("用 Bolt.new 做一个像素小游戏");
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+    expect(res.mode).toBe("heuristic");
+    expect(res.warning).toContain("Gemini");
+    expect(res.warning).toContain("503");
   });
 });

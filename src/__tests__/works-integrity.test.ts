@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatRecipeAsMarkdown, workRepository } from "@/lib/repository";
+import { formatRecipeAsMarkdown, resolveUniqueDraftSlug, workRepository } from "@/lib/repository";
 import { isSafeHttpUrl, isValidWxCommand } from "@/lib/validation";
 
 describe("works dataset & repository integrity", () => {
@@ -34,5 +34,13 @@ describe("works dataset & repository integrity", () => {
     expect(md).toContain(first.title);
     expect(md).toContain("太空专注钟");
     expect(md).toContain("## 分步 Prompt 菜谱");
+  });
+
+  it("disambiguates local draft slugs colliding with built-in works", () => {
+    const existingSlug = works[0].slug;
+    const resolved = resolveUniqueDraftSlug(existingSlug);
+    expect(resolved).not.toBe(existingSlug);
+    expect(resolved.startsWith(`${existingSlug}-draft-`)).toBe(true);
+    expect(resolveUniqueDraftSlug("brand-new-vibe-work")).toBe("brand-new-vibe-work");
   });
 });

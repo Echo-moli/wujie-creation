@@ -15,7 +15,7 @@ import {
   Trash2,
   Wand2,
 } from "lucide-react";
-import { buildGitHubSubmissionUrl, saveLocalDraft } from "@/lib/repository";
+import { buildGitHubSubmissionUrl, resolveUniqueDraftSlug, saveLocalDraft } from "@/lib/repository";
 import {
   VALID_SCENES,
   VALID_TOOLS,
@@ -183,8 +183,9 @@ export function SubmitStudioClient() {
   function handleSaveLocalAndPreview() {
     const work = buildValidatedWork();
     if (!work) return;
-    saveLocalDraft(work);
-    setPublishedWork(work);
+    const uniqueWork = { ...work, slug: resolveUniqueDraftSlug(work.slug) };
+    saveLocalDraft(uniqueWork);
+    setPublishedWork(uniqueWork);
   }
 
   async function handleCopyJson() {

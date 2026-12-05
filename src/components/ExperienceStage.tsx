@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import QRCode from "qrcode";
 import {
+  AlertTriangle,
   Check,
   ChevronLeft,
   Copy,
@@ -16,6 +17,7 @@ import {
   Smartphone,
   Sparkles,
 } from "lucide-react";
+import { isSafeHttpUrl } from "@/lib/validation";
 import type { WorkItem } from "@/types/work";
 
 export function ExperienceStage({
@@ -37,6 +39,15 @@ export function ExperienceStage({
   const [qrDataUrl, setQrDataUrl] = useState<string>("");
   const [visitorOs, setVisitorOs] = useState<"ios" | "android" | "desktop">("desktop");
 
+  const safeLiveUrl = isSafeHttpUrl(work.links.liveUrl) ? work.links.liveUrl : undefined;
+  const safeDemoUrl = isSafeHttpUrl(work.links.demoUrl) ? work.links.demoUrl : undefined;
+  const safeWxQrUrl = isSafeHttpUrl(work.links.wxQrUrl) ? work.links.wxQrUrl : undefined;
+  const safeIosUrl = isSafeHttpUrl(work.links.iosUrl) ? work.links.iosUrl : undefined;
+  const safeAndroidUrl = isSafeHttpUrl(work.links.androidUrl) ? work.links.androidUrl : undefined;
+  const safeStoreUrl = isSafeHttpUrl(work.links.storeUrl) ? work.links.storeUrl : undefined;
+
+  const hasHealthWarn = work.health?.status === "degraded" || work.health?.status === "expired";
+
   useEffect(() => {
     const ua = navigator.userAgent.toLowerCase();
     if (/iphone|ipad|ipod/.test(ua)) setVisitorOs("ios");
@@ -45,9 +56,7 @@ export function ExperienceStage({
   }, []);
 
   useEffect(() => {
-    const target = work.links.wxQrUrl
-      ? null
-      : work.links.wxCommand || work.links.liveUrl || "";
+    const target = safeWxQrUrl ? null : work.links.wxCommand || safeLiveUrl || "";
     if (!target) return;
     let active = true;
     QRCode.toDataURL(target, {
@@ -62,7 +71,7 @@ export function ExperienceStage({
     return () => {
       active = false;
     };
-  }, [work]);
+  }, [work.links.wxCommand, safeWxQrUrl, safeLiveUrl]);
 
   useEffect(() => {
     if (!waitingWxReturn) return;
@@ -96,7 +105,7 @@ export function ExperienceStage({
     } catch {}
   }
 
-  const embedUrl = work.links.liveUrl || work.links.demoUrl;
+  const embedUrl = safeLiveUrl || safeDemoUrl;
 
   return (
     <section className="flex h-full flex-col overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)]">
@@ -171,6 +180,33 @@ export function ExperienceStage({
         </div>
       </div>
 
+      {hasHealthWarn ? (
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-500/30 bg-amber-500/10 px-4 py-2 text-xs text-amber-200"
+        >
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="h-4 w-4 shrink-0 text-amber-300" aria-hidden />
+            <span>
+              {work.health?.testFlightWarning
+                ? "巡检提示：该作品的 TestFlight 名额可能已满或已过期。"
+                : `巡检提示：在线体验链接最近检测异常（${work.health?.note || "可能无法嵌入或暂时离线"}）。`}
+              右侧 Prompt 配方仍可完整复刻！
+            </span>
+          </div>
+          {embedUrl ? (
+            <a
+              href={embedUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="shrink-0 font-bold text-amber-300 underline hover:text-amber-200"
+            >
+              尝试新窗口打开 →
+            </a>
+          ) : null}
+        </div>
+      ) : null}
+
       <div className="relative flex min-h-[460px] flex-1 flex-col items-center justify-center bg-[#0a0a0c] p-3 lg:min-h-[600px]">
         {work.type === "miniprogram" ? (
           <div className="flex w-full max-w-md flex-col items-center rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 text-center shadow-xl">
@@ -185,8 +221,8 @@ export function ExperienceStage({
             </p>
 
             <div className="mt-5 rounded-2xl bg-white p-3 shadow-inner">
-              {work.links.wxQrUrl ? (
-                <img src={work.links.wxQrUrl} alt={`${work.title} 小程序码`} className="h-44 w-44 object-contain" />
+              {safeWxQrUrl ? (
+                <img src={safeWxQrUrl} alt={`${work.title} 小程序码`} className="h-44 w-44 object-contain" />
               ) : qrDataUrl ? (
                 <img src={qrDataUrl} alt={`${work.title} 体验二维码`} className="h-44 w-44" />
               ) : (
@@ -285,9 +321,9 @@ export function ExperienceStage({
             <p className="mt-1.5 text-sm text-[var(--dim)]">
               该作品为本地扩展或独立安装包，请点击下方按钮前往商店安装体验。
             </p>
-            {work.links.storeUrl ? (
+            {safeStoreUrl ? (
               <a
-                href={work.links.storeUrl}
+                href={safeStoreUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-5 inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-extrabold"
@@ -307,9 +343,9 @@ export function ExperienceStage({
             {work.type === "app" ? "安装到真机体验：" : "浏览器扩展商店入口："}
           </span>
           <div className="flex flex-wrap items-center gap-2">
-            {work.links.iosUrl ? (
+            {safeIosUrl ? (
               <a
-                href={work.links.iosUrl}
+                href={safeIosUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 rounded-full border px-3 py-1 font-bold transition-colors"
@@ -324,9 +360,9 @@ export function ExperienceStage({
               </a>
             ) : null}
 
-            {work.links.androidUrl ? (
+            {safeAndroidUrl ? (
               <a
-                href={work.links.androidUrl}
+                href={safeAndroidUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 rounded-full border px-3 py-1 font-bold transition-colors"
@@ -341,9 +377,9 @@ export function ExperienceStage({
               </a>
             ) : null}
 
-            {work.links.storeUrl ? (
+            {safeStoreUrl ? (
               <a
-                href={work.links.storeUrl}
+                href={safeStoreUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 rounded-full border border-[var(--accent)] bg-[var(--accent)] px-3 py-1 font-bold text-[var(--accent-ink)]"

@@ -80,6 +80,13 @@ class StaticHybridRepository implements WorkRepository {
 
 export const workRepository: WorkRepository = new StaticHybridRepository();
 
+export function resolveUniqueDraftSlug(slug: string): string {
+  const builtInSlugs = new Set(WORKS.map((w) => w.slug));
+  if (!builtInSlugs.has(slug)) return slug;
+  const suffix = Date.now().toString(36).slice(-4);
+  return `${slug}-draft-${suffix}`;
+}
+
 export function loadLocalDrafts(): WorkItem[] {
   if (typeof window === "undefined") return [];
   try {
@@ -94,8 +101,10 @@ export function loadLocalDrafts(): WorkItem[] {
 }
 
 export function saveLocalDraft(work: WorkItem): WorkItem[] {
-  const existing = loadLocalDrafts().filter((w) => w.slug !== work.slug);
-  const next = [{ ...work, isLocalDraft: true }, ...existing];
+  const safeSlug = resolveUniqueDraftSlug(work.slug);
+  const safeWork: WorkItem = { ...work, slug: safeSlug, isLocalDraft: true };
+  const existing = loadLocalDrafts().filter((w) => w.slug !== safeSlug);
+  const next = [safeWork, ...existing];
   if (typeof window !== "undefined") {
     try {
       window.localStorage.setItem(LOCAL_DRAFTS_KEY, JSON.stringify(next));
