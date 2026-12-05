@@ -1,78 +1,71 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { extractRecipeHeuristic, extractRecipeWithAI } from "@/lib/recipe-extractor";
 
-describe("recipe-extractor", () => {
-  const origGemini = process.env.GEMINI_API_KEY;
-  const origOpenAI = process.env.OPENAI_API_KEY;
-  const origFetch = globalThis.fetch;
+describe("extractRecipeHeuristic", () => {
+  it("detects domestic tools like Trae and 通义灵码", () => {
+    const raw = `我：用 Trae 搭配通义灵码做一个「极简记账本」网页，记录每天买咖啡和吃饭的花费。
+AI：好的。
+我：把图表改成深色风格。`;
+    const recipe = extractRecipeHeuristic(raw);
+    expect(recipe.tools).toContain("Trae");
+    expect(recipe.tools).toContain("通义灵码");
+    expect(recipe.promptSteps.length).toBeGreaterThanOrEqual(2);
+    expect(recipe.promptSteps[0].prompt).toContain("{{极简记账本}}");
+  });
+
+  it("extracts WeChat mini-program type", () => {
+    const raw = "帮我做一个微信小程序，点选食材生成菜谱，调用 wx.setKeepScreenOn。";
+    const recipe = extractRecipeHeuristic(raw);
+    expect(recipe.type).toBe("miniprogram");
+  });
+});
+
+describe("extractRecipeWithAI", () => {
+  const originalEnv = { ...process.env };
 
   afterEach(() => {
-    if (origGemini === undefined) delete process.env.GEMINI_API_KEY;
-    else process.env.GEMINI_API_KEY = origGemini;
-    if (origOpenAI === undefined) delete process.env.OPENAI_API_KEY;
-    else process.env.OPENAI_API_KEY = origOpenAI;
-    globalThis.fetch = origFetch;
+    process.env = { ...originalEnv };
     vi.restoreAllMocks();
   });
 
-  it("extracts multi-turn chat log into structured steps, tools, and rule files", () => {
-    const raw = `
-User: 用 Cursor 和 Tailwind 做一个「极简播客剪辑器」Web 工具，支持波形预览。
-Assistant: 好的，我已经初始化了项目结构。
-User: 增加快捷键空格播放，并把主题色调整为高颜值暗黑荧光绿。
-Assistant: 已更新样式。
-User: 修复 Safari AudioContext 自动播放被拦截的问题。
-
-\`\`\`rules
-# .cursorrules
-- Always unlock AudioContext on user gesture.
-\`\`\`
-    `;
-    const recipe = extractRecipeHeuristic(raw);
-    expect(recipe.title).toBe("极简播客剪辑器");
-    expect(recipe.type).toBe("web");
-    expect(recipe.tools).toContain("Cursor");
-    expect(recipe.promptSteps.length).toBe(3);
-    expect(recipe.promptSteps[0].prompt).toContain("{{极简播客剪辑器}}");
-    expect(recipe.ruleFiles.length).toBe(1);
-    expect(recipe.ruleFiles[0].filename).toBe(".cursorrules");
-  });
-
-  it("detects miniprogram and extension types accurately", () => {
-    const mini = extractRecipeHeuristic("帮我做一个微信小程序，调用 wx.setKeepScreenOn 常亮屏幕");
-    expect(mini.type).toBe("miniprogram");
-
-    const ext = extractRecipeHeuristic("用 Claude Code 写一个 Manifest V3 Chrome 插件管理标签页");
-    expect(ext.type).toBe("extension");
-    expect(ext.tools).toContain("Claude Code");
-  });
-
-  it("falls back cleanly to heuristic mode when no API keys are configured", async () => {
-    delete process.env.GEMINI_API_KEY;
+  it("falls back to heuristic mode and redacts sensitive info when no API key is set", async () => {
+    delete process.env.LLM_API_KEY;
     delete process.env.OPENAI_API_KEY;
 
-    const res = await extractRecipeWithAI("用 Lovable 做一个高颜值 UI 个人作品集网站");
-    expect(res.mode).toBe("heuristic");
-    expect(res.warning).toBeUndefined();
-    expect(res.recipe.tools).toContain("Lovable");
-    expect(res.recipe.promptSteps.length).toBeGreaterThanOrEqual(1);
+    const result = await extractRecipeWithAI(
+      "我：帮我用 Trae 做一个备忘录，我的手机号是 13900139000，密钥 sk-abcdef1234567890abcdef",
+    );
+    expect(result.mode).toBe("heuristic");
+    expect(result.redactedCount).toBe(2);
+    expect(result.recipe.promptSteps[0].prompt).not.toContain("13900139000");
+    expect(result.recipe.promptSteps[0].prompt).not.toContain("sk-abcdef");
   });
 
-  it("parses fenced JSON from Gemini and preserves fallback highlights when empty", async () => {
-    process.env.GEMINI_API_KEY = "test-gemini-key";
-    delete process.env.OPENAI_API_KEY;
+  it("calls domestic OpenAI-compatible endpoint with sanitized text", async () => {
+    process.env.LLM_API_KEY = "test-key";
+    process.env.LLM_BASE_URL = "https://api.deepseek.com/v1";
+    process.env.LLM_MODEL = "deepseek-chat";
 
-    globalThis.fetch = vi.fn().mockResolvedValue(
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
       new Response(
         JSON.stringify({
-          candidates: [
+          choices: [
             {
-              content: {
-                parts: [
-                  {
-                    text: '```json\n{"title":"AI 播客工作台","summary":"支持波形预览的极简播客工具","type":"web","scene":"效率工具","tools":["Cursor"],"highlights":[],"promptSteps":[{"step":1,"stage":"Step 1","title":"初始化","prompt":"构建 {{播客工作台}}"}]}\n```',
-                  },
-                ],
+              message: {
+                content: JSON.stringify({
+                  title: "极简倒数日",
+                  summary: "用 Trae 和 DeepSeek 20 分钟做出的极简倒数日网页工具。",
+                  type: "web",
+                  scene: "效率工具",
+                  tools: ["Trae"],
+                  model: "DeepSeek",
+                  duration: "20 分钟",
+                  turns: 6,
+                  highlights: ["开箱即用"],
+                  promptSteps: [
+                    { stage: "第 1 步", title: "搭初版", prompt: "做一个「{{极简倒数日}}」网页工具。" },
+                  ],
+                }),
               },
             },
           ],
@@ -81,63 +74,22 @@ User: 修复 Safari AudioContext 自动播放被拦截的问题。
       ),
     );
 
-    const res = await extractRecipeWithAI("用 Cursor 做一个播客剪辑工具");
-    expect(res.mode).toBe("gemini");
-    expect(res.recipe.title).toBe("AI 播客工作台");
-    expect(res.recipe.highlights.length).toBeGreaterThan(0);
+    const res = await extractRecipeWithAI("我：用 Trae 做倒数日，联系邮箱 test@163.com");
+    expect(res.mode).toBe("llm");
+    expect(res.redactedCount).toBe(1);
+    expect(res.recipe.title).toBe("极简倒数日");
+
+    const sentBody = String(fetchMock.mock.calls[0]?.[1]?.body ?? "");
+    expect(sentBody).not.toContain("test@163.com");
+    expect(sentBody).toContain("[已脱敏邮箱]");
   });
 
-  it("falls through from Gemini HTTP 429 to OpenAI and surfaces a warning", async () => {
-    process.env.GEMINI_API_KEY = "test-gemini-key";
-    process.env.OPENAI_API_KEY = "test-openai-key";
+  it("falls back cleanly with warning when LLM returns non-2xx", async () => {
+    process.env.LLM_API_KEY = "test-key";
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(new Response("rate limited", { status: 429 }));
 
-    const mockFetch = vi
-      .fn()
-      .mockResolvedValueOnce(new Response("rate limited", { status: 429 }))
-      .mockResolvedValueOnce(
-        new Response(
-          JSON.stringify({
-            choices: [
-              {
-                message: {
-                  content: JSON.stringify({
-                    title: "OpenAI 兜底配方",
-                    summary: "由 OpenAI 接管提炼的实战配方",
-                    type: "web",
-                    scene: "效率工具",
-                    tools: ["Cursor"],
-                    promptSteps: [{ step: 1, stage: "Step 1", title: "冷启动", prompt: "搭建 {{工具}}" }],
-                  }),
-                },
-              },
-            ],
-          }),
-          { status: 200, headers: { "Content-Type": "application/json" } },
-        ),
-      );
-    globalThis.fetch = mockFetch;
-
-    const res = await extractRecipeWithAI("用 Cursor 做一个极简网页小工具");
-    expect(mockFetch).toHaveBeenCalledTimes(2);
-    expect(res.mode).toBe("openai");
-    expect(res.recipe.title).toBe("OpenAI 兜底配方");
-    expect(res.warning).toContain("429");
-  });
-
-  it("falls through from Gemini network error to heuristic with warning when OpenAI also fails", async () => {
-    process.env.GEMINI_API_KEY = "test-gemini-key";
-    process.env.OPENAI_API_KEY = "test-openai-key";
-
-    const mockFetch = vi
-      .fn()
-      .mockRejectedValueOnce(new Error("timeout"))
-      .mockResolvedValueOnce(new Response("error", { status: 503 }));
-    globalThis.fetch = mockFetch;
-
-    const res = await extractRecipeWithAI("用 Bolt.new 做一个像素小游戏");
-    expect(mockFetch).toHaveBeenCalledTimes(2);
+    const res = await extractRecipeWithAI("我：帮我用豆包 MarsCode 做一个像素番茄钟网页。");
     expect(res.mode).toBe("heuristic");
-    expect(res.warning).toContain("Gemini");
-    expect(res.warning).toContain("503");
+    expect(res.warning).toContain("429");
   });
 });

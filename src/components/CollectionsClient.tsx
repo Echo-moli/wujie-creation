@@ -1,13 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Bookmark, ChevronLeft, ExternalLink, Sparkles, Trash2 } from "lucide-react";
-import {
-  buildGitHubSubmissionUrl,
-  deleteLocalDraft,
-  loadLocalDrafts,
-} from "@/lib/repository";
+import { useEffect, useState } from "react";
+import { Bookmark, ChevronLeft, FileEdit, Plus, Trash2 } from "lucide-react";
+import { deleteLocalDraft, loadLocalDrafts } from "@/lib/repository";
 import { loadLocalSet, TYPE_LABEL } from "@/lib/utils";
 import type { WorkItem } from "@/types/work";
 
@@ -22,128 +18,114 @@ export function CollectionsClient({ works }: { works: WorkItem[] }) {
     setDrafts(loadLocalDrafts());
   }, []);
 
-  const allWorks = [...drafts, ...works];
-  const bookmarkedWorks = allWorks.filter((w) => bookmarkedIds.has(w.id));
+  const bookmarkedWorks = works.filter((w) => bookmarkedIds.has(w.id));
 
-  function handleRemoveDraft(slug: string) {
+  function handleDeleteDraft(slug: string) {
     setDrafts(deleteLocalDraft(slug));
   }
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
-      <header className="border-b border-[var(--border)] bg-[var(--bg)]/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-bold hover:border-[var(--accent)]"
-          >
-            <ChevronLeft className="h-3.5 w-3.5" />
-            返回发现广场
-          </Link>
-          <Link
-            href="/submit"
-            className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-3.5 py-1.5 text-xs font-extrabold text-[var(--accent-ink)]"
-          >
-            <Sparkles className="h-3.5 w-3.5" />
-            新建作品配方
-          </Link>
+    <main className="mx-auto max-w-5xl px-4 py-8 text-[var(--text)]">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1 rounded-full bg-[var(--surface-alt)] px-3.5 py-1.5 text-xs font-bold text-[var(--text)] hover:bg-[var(--border)]"
+        >
+          <ChevronLeft className="h-3.5 w-3.5" aria-hidden />
+          返回首页
+        </Link>
+
+        <Link
+          href="/submit"
+          className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold"
+          style={{ background: "var(--accent)", color: "var(--accent-ink)" }}
+        >
+          <Plus className="h-3.5 w-3.5" aria-hidden />
+          新建投稿草稿
+        </Link>
+      </div>
+
+      <h1 className="mt-6 text-2xl font-black">我的收藏与草稿</h1>
+      <p className="mt-1 text-xs text-[var(--dim)]">
+        当前保存在这台设备的浏览器里，方便你随时继续编辑或查看。
+      </p>
+
+      <section className="mt-8">
+        <div className="flex items-center gap-2 text-sm font-extrabold">
+          <FileEdit className="h-4 w-4 text-[var(--accent)]" aria-hidden />
+          本地投稿草稿（{drafts.length}）
         </div>
-      </header>
 
-      <main className="mx-auto max-w-5xl space-y-8 px-4 py-8">
-        <section className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h1 className="text-lg font-black">我的本地投稿草稿（{drafts.length}）</h1>
-            <span className="text-xs text-[var(--dim)]">仅保存在当前浏览器，可随时提交 GitHub 入库</span>
+        {drafts.length === 0 ? (
+          <div className="mt-3 rounded-[var(--radius)] border border-dashed border-[var(--border)] bg-[var(--surface)]/50 p-8 text-center text-sm text-[var(--dim)]">
+            还没有保存过草稿。去「投稿作品」粘贴你和 AI 的聊天记录试试吧！
           </div>
-
-          {drafts.length === 0 ? (
-            <div className="rounded-[var(--radius)] border border-dashed border-[var(--border)] bg-[var(--surface)]/50 p-8 text-center text-xs text-[var(--dim)]">
-              还没有本地草稿。去{" "}
-              <Link href="/submit" className="font-bold text-[var(--accent)] underline">
-                投稿工坊
-              </Link>{" "}
-              粘贴一段 AI 对话试试一键提炼配方！
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              {drafts.map((draft) => (
-                <div
-                  key={draft.slug}
-                  className="flex flex-col justify-between rounded-[var(--radius)] border border-[var(--accent)]/35 bg-[var(--surface)] p-4"
-                >
-                  <div>
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="rounded-full bg-[var(--accent)]/15 px-2.5 py-0.5 font-bold text-[var(--accent)]">
-                        本地草稿 · {TYPE_LABEL[draft.type]}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveDraft(draft.slug)}
-                        aria-label="删除草稿"
-                        className="text-[var(--dim)] hover:text-[var(--coral)]"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                    <Link
-                      href={`/work/${draft.slug}`}
-                      className="mt-2.5 block text-base font-black hover:text-[var(--accent)]"
+        ) : (
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {drafts.map((draft) => (
+              <div
+                key={draft.slug}
+                className="flex flex-col justify-between rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <span className="rounded-full bg-[var(--accent)]/15 px-2.5 py-0.5 font-bold text-[var(--accent)]">
+                      {TYPE_LABEL[draft.type]}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteDraft(draft.slug)}
+                      aria-label="删除草稿"
+                      className="rounded-full p-1 text-[var(--dim)] hover:bg-[var(--surface-alt)] hover:text-[var(--coral)]"
                     >
-                      {draft.title}
-                    </Link>
-                    <p className="mt-1 line-clamp-2 text-xs text-[var(--dim)]">{draft.summary}</p>
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
                   </div>
-                  <div className="mt-4 flex items-center justify-between border-t border-[var(--border)]/70 pt-3 text-xs">
-                    <Link href={`/work/${draft.slug}`} className="font-bold text-[var(--accent)]">
-                      打开预览 →
-                    </Link>
-                    <a
-                      href={buildGitHubSubmissionUrl(draft)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[var(--dim)] hover:text-[var(--text)]"
-                    >
-                      提交 GitHub 入库
-                      <ExternalLink className="h-3 w-3" />
-                    </a>
-                  </div>
+                  <h2 className="mt-2 text-base font-extrabold">{draft.title}</h2>
+                  <p className="mt-1 line-clamp-2 text-xs text-[var(--dim)]">{draft.summary}</p>
                 </div>
-              ))}
-            </div>
-          )}
-        </section>
 
-        <section className="space-y-3">
-          <div className="flex items-center gap-2">
-            <Bookmark className="h-4 w-4 text-[var(--accent)]" />
-            <h2 className="text-lg font-black">我收藏的实战配方（{bookmarkedWorks.length}）</h2>
+                <div className="mt-4 flex items-center justify-between border-t border-[var(--border)]/60 pt-3 text-xs">
+                  <span className="text-[var(--dim)]">{draft.promptSteps.length} 步配方</span>
+                  <Link
+                    href={`/preview/draft?slug=${encodeURIComponent(draft.slug)}`}
+                    className="font-bold text-[var(--accent)] hover:underline"
+                  >
+                    预览效果 →
+                  </Link>
+                </div>
+              </div>
+            ))}
           </div>
+        )}
+      </section>
 
-          {bookmarkedWorks.length === 0 ? (
-            <div className="rounded-[var(--radius)] border border-dashed border-[var(--border)] bg-[var(--surface)]/50 p-8 text-center text-xs text-[var(--dim)]">
-              暂无收藏，在发现广场或详情页点击书签图标即可收藏配方。
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              {bookmarkedWorks.map((work) => (
-                <Link
-                  key={work.slug}
-                  href={`/work/${work.slug}`}
-                  className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4 transition-colors hover:border-[var(--accent)]/60"
-                >
-                  <div className="flex items-center justify-between text-xs text-[var(--dim)]">
-                    <span className="font-bold text-[var(--accent)]">{TYPE_LABEL[work.type]}</span>
-                    <span>{work.tools.join(" · ")}</span>
-                  </div>
-                  <h3 className="mt-2 text-base font-black">{work.title}</h3>
-                  <p className="mt-1 line-clamp-2 text-xs text-[var(--dim)]">{work.summary}</p>
-                </Link>
-              ))}
-            </div>
-          )}
-        </section>
-      </main>
-    </div>
+      <section className="mt-10">
+        <div className="flex items-center gap-2 text-sm font-extrabold">
+          <Bookmark className="h-4 w-4 text-[var(--accent)]" aria-hidden />
+          我收藏的配方（{bookmarkedWorks.length}）
+        </div>
+
+        {bookmarkedWorks.length === 0 ? (
+          <div className="mt-3 rounded-[var(--radius)] border border-dashed border-[var(--border)] bg-[var(--surface)]/50 p-8 text-center text-sm text-[var(--dim)]">
+            还没有收藏作品。看到想照着做的作品时，点一下「收藏」就会出现在这里。
+          </div>
+        ) : (
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {bookmarkedWorks.map((work) => (
+              <Link
+                key={work.slug}
+                href={`/work/${work.slug}`}
+                className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4 transition-colors hover:border-[var(--accent)]/50"
+              >
+                <div className="text-xs font-bold text-[var(--accent)]">{TYPE_LABEL[work.type]}</div>
+                <h2 className="mt-1.5 text-base font-extrabold">{work.title}</h2>
+                <p className="mt-1 line-clamp-2 text-xs text-[var(--dim)]">{work.summary}</p>
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
+    </main>
   );
 }

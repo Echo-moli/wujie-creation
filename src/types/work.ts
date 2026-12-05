@@ -1,6 +1,23 @@
 export type WorkType = "web" | "miniprogram" | "app" | "extension";
-export type ToolName = "Cursor" | "Lovable" | "Bolt.new" | "Claude Code" | "v0" | "Expo";
-export type SceneCategory = "效率工具" | "创意小游戏" | "高颜值 UI" | "AI 套壳实用派";
+
+export type ToolName =
+  | "Trae"
+  | "Cursor"
+  | "通义灵码"
+  | "豆包 MarsCode"
+  | "Claude Code"
+  | "Lovable"
+  | "Bolt.new"
+  | "v0"
+  | "Expo"
+  | "其他工具";
+
+export type SceneCategory =
+  | "效率工具"
+  | "创意小游戏"
+  | "高颜值 UI"
+  | "AI 套壳实用派";
+
 export type HealthStatus = "healthy" | "degraded" | "expired" | "unknown";
 
 export interface PromptStep {
@@ -32,6 +49,7 @@ export interface WorkLinks {
 export interface WorkHealth {
   status: HealthStatus;
   httpStatus?: number;
+  embeddable?: boolean;
   checkedAt: string;
   note?: string;
   testFlightWarning?: boolean;

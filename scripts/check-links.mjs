@@ -1,13 +1,15 @@
+#!/usr/bin/env node
 import fs from "node:fs";
 import path from "node:path";
 
-const worksFile = path.resolve(process.cwd(), "src/data/works.ts");
-const outFile = path.resolve(process.cwd(), "src/data/health-report.json");
+const worksFile = path.resolve("src/data/works.ts");
+const outFile = path.resolve("src/data/health-report.json");
 const source = fs.readFileSync(worksFile, "utf8");
 
 const blockRegex = /slug:\s*"([^"]+)"[\s\S]*?links:\s*\{([\s\S]*?)\}/g;
 const urlFieldRegex = /(liveUrl|demoUrl|iosUrl|androidUrl|storeUrl):\s*"([^"]+)"/g;
 const wxRegex = /wxCommand:\s*"([^"]+)"/;
+const wxQrRegex = /wxQrUrl:\s*"([^"]+)"/;
 const tfFlagRegex = /isTestFlight:\s*true/;
 
 const BROWSER_UA =
@@ -15,6 +17,19 @@ const BROWSER_UA =
 
 const TESTFLIGHT_EXPIRED_REGEX =
   /isn['’]t accepting any new testers|beta has expired|not available|beta is full|this beta isn't accepting/i;
+
+function checkEmbeddable(headers) {
+  const xfo = (headers.get("x-frame-options") || "").toLowerCase();
+  if (xfo.includes("deny") || xfo.includes("sameorigin")) return false;
+  const csp = (headers.get("content-security-policy") || "").toLowerCase();
+  const match = csp.match(/frame-ancestors\s+([^;]+)/);
+  if (match) {
+    const val = match[1].trim();
+    if (val === "'none'" || val === "'self'") return false;
+    if (!val.includes("*")) return false;
+  }
+  return true;
+}
 
 async function fetchWithTimeout(url, method, userAgent) {
   return fetch(url, {
@@ -40,31 +55,26 @@ async function probeUrl(url, isTestFlight) {
       res = await fetchWithTimeout(url, "GET", BROWSER_UA);
     }
 
+    const embeddable = checkEmbeddable(res.headers);
+
     if (isTestFlight) {
       const html = await res.text();
       if (TESTFLIGHT_EXPIRED_REGEX.test(html)) {
-        return {
-          status: "expired",
-          httpStatus: res.status,
-          testFlightWarning: true,
-          note: "检测到 TestFlight 名额已满或已过期",
-        };
+        return { status: "expired", httpStatus: res.status, embeddable: false, testFlightWarning: true, note: "检测到 TestFlight 名额已满或已过期" };
       }
     }
 
     if (res.status >= 200 && res.status < 400) {
-      return { status: "healthy", httpStatus: res.status, note: "链接可正常访问" };
+      return {
+        status: "healthy",
+        httpStatus: res.status,
+        embeddable,
+        note: embeddable ? "链接可正常访问" : "链接可访问（需在新窗口打开）",
+      };
     }
-    return {
-      status: "degraded",
-      httpStatus: res.status,
-      note: `HTTP ${res.status} 响应异常`,
-    };
+    return { status: "degraded", httpStatus: res.status, embeddable: false, note: `HTTP ${res.status} 响应异常` };
   } catch (err) {
-    return {
-      status: "degraded",
-      note: `请求失败: ${err instanceof Error ? err.message : "timeout"}`,
-    };
+    return { status: "degraded", embeddable: false, note: `请求失败: ${err instanceof Error ? err.message : "timeout"}` };
   }
 }
 
@@ -75,6 +85,7 @@ function stripTimestamps(checks) {
     normalized[key] = {
       status: entry.status,
       httpStatus: entry.httpStatus ?? null,
+      embeddable: entry.embeddable ?? null,
       testFlightWarning: Boolean(entry.testFlightWarning),
       note: entry.note ?? "",
     };
@@ -108,42 +119,21 @@ async function main() {
 
       const expired = results.find((r) => r.status === "expired");
       const degraded = results.find((r) => r.status === "degraded");
+      const primaryEmbed = results.find((r) => r.key === "liveUrl" || r.key === "demoUrl");
 
       if (expired) {
-        checks[slug] = {
-          status: "expired",
-          httpStatus: expired.httpStatus,
-          testFlightWarning: true,
-          note: `${expired.key}: ${expired.note}`,
-          checkedAt: now,
-        };
+        checks[slug] = { status: "expired", httpStatus: expired.httpStatus, embeddable: primaryEmbed ? primaryEmbed.embeddable : false, testFlightWarning: true, note: `${expired.key}: ${expired.note}`, checkedAt: now };
       } else if (degraded) {
-        checks[slug] = {
-          status: "degraded",
-          ...(degraded.httpStatus !== undefined ? { httpStatus: degraded.httpStatus } : {}),
-          note: `${degraded.key}: ${degraded.note}`,
-          checkedAt: now,
-        };
+        checks[slug] = { status: "degraded", ...(degraded.httpStatus !== undefined ? { httpStatus: degraded.httpStatus } : {}), embeddable: primaryEmbed ? primaryEmbed.embeddable : false, note: `${degraded.key}: ${degraded.note}`, checkedAt: now };
       } else {
         const primary = results[0];
-        checks[slug] = {
-          status: "healthy",
-          httpStatus: primary.httpStatus,
-          note:
-            results.length > 1
-              ? `全部 ${results.length} 个链接可正常访问`
-              : "链接可正常访问",
-          checkedAt: now,
-        };
+        checks[slug] = { status: "healthy", httpStatus: primary.httpStatus, embeddable: primaryEmbed ? primaryEmbed.embeddable : true, note: results.length > 1 ? `全部 ${results.length} 个链接可正常访问` : primary.note, checkedAt: now };
       }
-    } else if (wxRegex.test(linksBlock)) {
+    } else if (wxRegex.test(linksBlock) || wxQrRegex.test(linksBlock)) {
       const cmd = linksBlock.match(wxRegex)?.[1] || "";
-      const valid = /^#小程序:\/\/[^\s]{2,}$/.test(cmd);
-      checks[slug] = {
-        status: valid ? "healthy" : "degraded",
-        checkedAt: now,
-        note: valid ? "微信小程序口令格式有效" : "微信小程序口令格式异常",
-      };
+      const hasQr = wxQrRegex.test(linksBlock);
+      const valid = hasQr || /^#小程序:\/\/[^\s]{2,}$/.test(cmd);
+      checks[slug] = { status: valid ? "healthy" : "degraded", checkedAt: now, note: valid ? "微信小程序入口配置正常" : "微信小程序口令格式异常" };
     }
   }
 

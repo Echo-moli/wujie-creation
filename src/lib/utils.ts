@@ -1,10 +1,10 @@
 import type { WorkType } from "@/types/work";
 
 export const TYPE_LABEL: Record<WorkType, string> = {
-  web: "Web 网页",
+  web: "网页作品",
   miniprogram: "微信小程序",
-  app: "移动 App",
-  extension: "浏览器插件",
+  app: "手机 App",
+  extension: "浏览器小工具",
 };
 
 export function coverHue(seed: string): number {

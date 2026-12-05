@@ -1,28 +1,26 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
 import {
-  AlertCircle,
   Check,
   ChevronLeft,
   Copy,
   ExternalLink,
+  Loader2,
   Plus,
-  Rocket,
+  ShieldCheck,
   Sparkles,
   Trash2,
   Wand2,
 } from "lucide-react";
-import { buildGitHubSubmissionUrl, resolveUniqueDraftSlug, saveLocalDraft } from "@/lib/repository";
+import { TOOL_LIST } from "@/data/tools";
 import {
-  VALID_SCENES,
-  VALID_TOOLS,
-  VALID_TYPES,
-  validateWorkSubmission,
-} from "@/lib/validation";
-import { TYPE_LABEL } from "@/lib/utils";
+  buildGitHubSubmissionUrl,
+  formatRecipeAsMarkdown,
+  saveLocalDraft,
+} from "@/lib/repository";
+import { VALID_SCENES, validateWorkSubmission } from "@/lib/validation";
 import type {
   ExtractedRecipe,
   PromptStep,
@@ -32,63 +30,64 @@ import type {
   WorkType,
 } from "@/types/work";
 
-const SAMPLE_CHAT_LOG = `User: 帮我用 Cursor + Next.js + Tailwind 做一个名为「灵感闪念卡片墙」的极简 Web 工具，支持暗夜舞台风格，输入一句话自动按标签归类并保存到 localStorage。
-Assistant: 好的，我先搭建基础布局和 localStorage 持久化状态...
-User: 把卡片墙改造成瀑布流，加入「今日导出 Markdown」和一键复制功能，配色改成 #101013 背景和 #b8f135 强调色。
-Assistant: 已完成瀑布流布局与 Markdown 导出按钮。
-User: 修复中文输入法按回车就误提交的问题，需要监听 compositionstart / compositionend。
-
-\`\`\`rules
-# .cursorrules
-- Use strict TypeScript and React 19 functional components.
-- Guard Enter key submission during IME composition (e.nativeEvent.isComposing).
-\`\`\``;
+const SAMPLE_CHAT = `我：帮我用 Trae 做一个「极简倒数日」网页，深色背景配荧光绿数字，可以添加「考研倒计时」「发工资倒计时」等卡片，数据保存在浏览器里。
+AI：好的，我先搭建页面结构和倒计时计算逻辑……
+我：再帮我加一个点击卡片切换背景配色的功能，手机打开也要排版好看。`;
 
 export function SubmitStudioClient() {
-  const router = useRouter();
   const [rawChat, setRawChat] = useState("");
   const [extracting, setExtracting] = useState(false);
-  const [extractMeta, setExtractMeta] = useState<{ mode: string; warning?: string } | null>(null);
-  const [extractError, setExtractError] = useState("");
+  const [extractNotice, setExtractNotice] = useState<string | null>(null);
+  const [redactedCount, setRedactedCount] = useState(0);
 
   const [title, setTitle] = useState("");
   const [summary, setSummary] = useState("");
   const [type, setType] = useState<WorkType>("web");
   const [scene, setScene] = useState<SceneCategory>("效率工具");
-  const [tools, setTools] = useState<ToolName[]>(["Cursor"]);
-  const [model, setModel] = useState("Claude 3.7 Sonnet");
+  const [tools, setTools] = useState<ToolName[]>(["Trae"]);
+  const [model, setModel] = useState("DeepSeek");
   const [duration, setDuration] = useState("30 分钟");
   const [author, setAuthor] = useState("");
-  const [authorHandle, setAuthorHandle] = useState("");
+
   const [liveUrl, setLiveUrl] = useState("");
+  const [wxQrUrl, setWxQrUrl] = useState("");
   const [wxCommand, setWxCommand] = useState("");
   const [iosUrl, setIosUrl] = useState("");
   const [isTestFlight, setIsTestFlight] = useState(false);
   const [androidUrl, setAndroidUrl] = useState("");
   const [storeUrl, setStoreUrl] = useState("");
-  const [sourceUrl, setSourceUrl] = useState("");
-  const [highlightsText, setHighlightsText] = useState("");
-  const [ruleFilename, setRuleFilename] = useState(".cursorrules");
-  const [ruleContent, setRuleContent] = useState("");
+
   const [steps, setSteps] = useState<PromptStep[]>([
-    { step: 1, stage: "Step 1 · 冷启动架构", title: "搭出核心骨架", prompt: "" },
+    {
+      step: 1,
+      stage: "第 1 步 · 搭出初版",
+      title: "把主要界面和功能做出来",
+      prompt: "",
+      tip: "",
+    },
   ]);
 
   const [errors, setErrors] = useState<string[]>([]);
-  const [publishedWork, setPublishedWork] = useState<WorkItem | null>(null);
-  const [copiedJson, setCopiedJson] = useState(false);
+  const [savedDraft, setSavedDraft] = useState<WorkItem | null>(null);
+  const [copiedPkg, setCopiedPkg] = useState(false);
 
   function toggleTool(t: ToolName) {
     setTools((prev) =>
-      prev.includes(t) ? (prev.length > 1 ? prev.filter((x) => x !== t) : prev) : [...prev, t],
+      prev.includes(t)
+        ? prev.length > 1
+          ? prev.filter((x) => x !== t)
+          : prev
+        : [...prev, t],
     );
   }
 
   async function handleExtract() {
-    setExtractError("");
-    setExtractMeta(null);
+    setErrors([]);
+    setExtractNotice(null);
+    setRedactedCount(0);
+
     if (rawChat.trim().length < 10) {
-      setExtractError("请先粘贴至少 10 个字符的聊天记录，或点击「填入示例对话」体验。");
+      setErrors(["请先粘贴至少 10 个字的聊天记录，或点右上角「填入示例」体验"]);
       return;
     }
 
@@ -100,15 +99,15 @@ export function SubmitStudioClient() {
         body: JSON.stringify({ rawText: rawChat }),
       });
       const data = (await resp.json()) as {
-        ok?: boolean;
+        ok: boolean;
         error?: string;
-        mode?: string;
         warning?: string;
+        redactedCount?: number;
         recipe?: ExtractedRecipe;
       };
 
-      if (!resp.ok || !data.ok || !data.recipe) {
-        setExtractError(data.error || "提炼失败，请检查输入内容后重试。");
+      if (!data.ok || !data.recipe) {
+        setErrors([data.error || "整理失败，请稍后重试"]);
         return;
       }
 
@@ -117,34 +116,52 @@ export function SubmitStudioClient() {
       setSummary(r.summary);
       setType(r.type);
       setScene(r.scene);
-      setTools(r.tools);
+      setTools(r.tools.length > 0 ? r.tools : ["Trae"]);
       setModel(r.model);
       setDuration(r.duration);
-      setHighlightsText(r.highlights.join("\n"));
       setSteps(r.promptSteps);
-      if (r.ruleFiles.length > 0) {
-        setRuleFilename(r.ruleFiles[0].filename);
-        setRuleContent(r.ruleFiles[0].content);
-      }
-      setExtractMeta({
-        mode:
-          data.mode === "gemini"
-            ? "Gemini 2.5 Flash"
-            : data.mode === "openai"
-              ? "OpenAI GPT-4o-mini"
-              : "本地启发式引擎（零 Key 模式）",
-        warning: data.warning,
-      });
+      setRedactedCount(data.redactedCount || 0);
+      setExtractNotice(
+        data.warning || "已自动整理好作品信息与步骤卡片，请核对下方内容并补充体验链接。",
+      );
     } catch {
-      setExtractError("网络请求异常，请稍后重试。");
+      setErrors(["网络有点波动，请稍后再试一次"]);
     } finally {
       setExtracting(false);
     }
   }
 
-  function buildValidatedWork(): WorkItem | null {
+  function updateStep(index: number, patch: Partial<PromptStep>) {
+    setSteps((prev) => prev.map((s, i) => (i === index ? { ...s, ...patch } : s)));
+  }
+
+  function addStep() {
+    setSteps((prev) => [
+      ...prev,
+      {
+        step: prev.length + 1,
+        stage: `第 ${prev.length + 1} 步`,
+        title: "补充优化步骤",
+        prompt: "",
+        tip: "",
+      },
+    ]);
+  }
+
+  function removeStep(index: number) {
+    setSteps((prev) =>
+      prev.length <= 1
+        ? prev
+        : prev.filter((_, i) => i !== index).map((s, idx) => ({ ...s, step: idx + 1 })),
+    );
+  }
+
+  function handleSaveDraft(e: React.FormEvent) {
+    e.preventDefault();
     setErrors([]);
-    const result = validateWorkSubmission({
+    setSavedDraft(null);
+
+    const validated = validateWorkSubmission({
       title,
       summary,
       type,
@@ -153,211 +170,186 @@ export function SubmitStudioClient() {
       model,
       duration,
       author,
-      authorHandle,
       links: {
-        liveUrl: liveUrl || undefined,
-        wxCommand: wxCommand || undefined,
-        iosUrl: iosUrl || undefined,
+        liveUrl,
+        wxQrUrl,
+        wxCommand,
+        iosUrl,
         isTestFlight,
-        androidUrl: androidUrl || undefined,
-        storeUrl: storeUrl || undefined,
-        sourceUrl: sourceUrl || undefined,
+        androidUrl,
+        storeUrl,
       },
-      highlights: highlightsText
-        .split("\n")
-        .map((x) => x.trim())
-        .filter(Boolean),
+      highlights: [],
       promptSteps: steps,
-      ruleFiles: ruleContent.trim()
-        ? [{ filename: ruleFilename || ".cursorrules", label: ruleFilename || ".cursorrules", content: ruleContent }]
-        : [],
     });
 
-    if (!result.ok) {
-      setErrors(result.errors);
-      return null;
+    if (!validated.ok) {
+      setErrors(validated.errors);
+      return;
     }
-    return result.data;
+
+    const updatedList = saveLocalDraft(validated.data);
+    const saved = updatedList[0] ?? validated.data;
+    setSavedDraft(saved);
   }
 
-  function handleSaveLocalAndPreview() {
-    const work = buildValidatedWork();
-    if (!work) return;
-    const uniqueWork = { ...work, slug: resolveUniqueDraftSlug(work.slug) };
-    saveLocalDraft(uniqueWork);
-    setPublishedWork(uniqueWork);
-  }
-
-  async function handleCopyJson() {
-    const work = publishedWork || buildValidatedWork();
-    if (!work) return;
-    const clean = { ...work, isLocalDraft: undefined };
+  async function handleCopySubmissionPackage() {
+    if (!savedDraft) return;
+    const text = formatRecipeAsMarkdown(savedDraft);
     try {
-      await navigator.clipboard.writeText(JSON.stringify(clean, null, 2));
-      setCopiedJson(true);
-      setTimeout(() => setCopiedJson(false), 2000);
+      await navigator.clipboard.writeText(text);
+      setCopiedPkg(true);
+      setTimeout(() => setCopiedPkg(false), 3000);
     } catch {}
   }
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
-      <header className="sticky top-0 z-20 border-b border-[var(--border)] bg-[var(--bg)]/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-          <div className="flex items-center gap-3">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-bold hover:border-[var(--accent)]"
-            >
-              <ChevronLeft className="h-3.5 w-3.5" />
-              返回广场
-            </Link>
-            <div>
-              <h1 className="text-sm font-black sm:text-base">投稿工坊 · AI 提炼配方</h1>
-              <p className="hidden text-[11px] text-[var(--dim)] sm:block">
-                粘贴杂乱聊天记录 → 自动拆解分步 Prompt 与 {"{{变量}}"} → 立即预览或提交入库
-              </p>
-            </div>
-          </div>
+    <main className="mx-auto max-w-4xl px-4 py-8 pb-20 text-[var(--text)]">
+      <div className="flex items-center justify-between gap-3">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1 rounded-full bg-[var(--surface-alt)] px-3.5 py-1.5 text-xs font-bold text-[var(--text)] hover:bg-[var(--border)]"
+        >
+          <ChevronLeft className="h-3.5 w-3.5" aria-hidden />
+          返回首页
+        </Link>
+        <span className="text-xs text-[var(--dim)]">先审后发 · 零门槛投稿</span>
+      </div>
 
-          <Link
-            href="/collections"
-            className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-bold text-[var(--dim)] hover:text-[var(--text)]"
+      <h1 className="mt-5 text-2xl font-black tracking-tight sm:text-3xl">
+        把你的 AI 作品分享给更多人
+      </h1>
+      <p className="mt-1.5 text-sm text-[var(--dim)]">
+        不用自己一点点写教程——把你和 AI 的聊天记录贴进来，系统会自动帮你隐去隐私并整理成清晰的步骤卡片。
+      </p>
+
+      {/* Step 1: AI Extraction */}
+      <section className="mt-6 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span className="rounded-full bg-[var(--accent)] px-2.5 py-0.5 text-xs font-black text-[var(--accent-ink)]">
+              第 1 步
+            </span>
+            <h2 className="text-base font-extrabold">粘贴和 AI 的聊天记录（可选，但最省事）</h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => setRawChat(SAMPLE_CHAT)}
+            className="text-xs font-bold text-[var(--accent)] hover:underline"
           >
-            我的收藏与草稿
-          </Link>
+            填入示例试试看
+          </button>
         </div>
-      </header>
 
-      <main className="mx-auto max-w-5xl space-y-6 px-4 py-6">
-        <section className="rounded-[var(--radius)] border border-[var(--accent)]/35 bg-[var(--surface)] p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Wand2 className="h-4 w-4 text-[var(--accent)]" />
-              <h2 className="text-sm font-black">Step A · AI 原始对话一键提炼菜谱</h2>
-            </div>
-            <button
-              type="button"
-              onClick={() => setRawChat(SAMPLE_CHAT_LOG)}
-              className="rounded-full border border-[var(--border)] bg-[var(--bg)] px-3 py-1 text-xs font-bold text-[var(--accent)] hover:border-[var(--accent)]"
-            >
-              填入示例对话
-            </button>
+        <textarea
+          value={rawChat}
+          onChange={(e) => setRawChat(e.target.value)}
+          rows={5}
+          placeholder="把你和 Trae / Cursor / 通义灵码 / 豆包 的聊天记录整段粘贴到这里…"
+          className="mt-3 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3 text-sm text-[var(--text)] placeholder:text-[var(--dim)]/60 focus:border-[var(--accent)] focus:outline-none"
+        />
+
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+          <span className="inline-flex items-center gap-1.5 text-xs text-[var(--dim)]">
+            <ShieldCheck className="h-4 w-4 text-[var(--accent)]" aria-hidden />
+            提交整理前会自动清除手机号、邮箱和密钥，服务器不保存原始聊天记录
+          </span>
+
+          <button
+            type="button"
+            onClick={handleExtract}
+            disabled={extracting}
+            className="inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-xs font-extrabold disabled:opacity-60"
+            style={{ background: "var(--accent)", color: "var(--accent-ink)" }}
+          >
+            {extracting ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Wand2 className="h-4 w-4" />
+            )}
+            {extracting ? "正在帮你整理…" : "AI 一键整理成步骤"}
+          </button>
+        </div>
+
+        {redactedCount > 0 ? (
+          <p className="mt-3 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-300">
+            🛡️ 已自动帮你脱敏 {redactedCount} 处疑似隐私信息（密钥 / 手机号 / 邮箱 / 内网地址）。
+          </p>
+        ) : null}
+
+        {extractNotice ? (
+          <p className="mt-3 rounded-lg border border-[var(--accent)]/30 bg-[var(--accent)]/10 px-3 py-2 text-xs text-[var(--accent)]">
+            {extractNotice}
+          </p>
+        ) : null}
+      </section>
+
+      {/* Step 2: Confirm Details & Links */}
+      <form onSubmit={handleSaveDraft} className="mt-6 space-y-6">
+        <section className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-5">
+          <div className="flex items-center gap-2">
+            <span className="rounded-full bg-[var(--accent)] px-2.5 py-0.5 text-xs font-black text-[var(--accent-ink)]">
+              第 2 步
+            </span>
+            <h2 className="text-base font-extrabold">填写作品基本信息与体验入口</h2>
           </div>
 
-          <textarea
-            value={rawChat}
-            onChange={(e) => setRawChat(e.target.value)}
-            rows={6}
-            placeholder="把你在 Cursor / Claude Code / Lovable / ChatGPT 的原始开发对话直接粘贴在这里…"
-            className="mt-3 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3 text-xs leading-relaxed text-[var(--text)] placeholder:text-[var(--dim)] focus:border-[var(--accent)] focus:outline-none"
-          />
-
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-            <div className="text-xs text-[var(--dim)]">
-              {extractMeta ? (
-                <span className="inline-flex items-center gap-1.5 text-[var(--accent)]">
-                  <Sparkles className="h-3.5 w-3.5" />
-                  已由「{extractMeta.mode}」完成提炼，请在下方微调并补充体验链接。
-                </span>
-              ) : (
-                "支持配置 GEMINI_API_KEY / OPENAI_API_KEY，未配置时自动使用本地启发式引擎。"
-              )}
-              {extractMeta?.warning ? (
-                <p className="mt-1 text-[11px] text-amber-300">{extractMeta.warning}</p>
-              ) : null}
-            </div>
-
-            <button
-              type="button"
-              disabled={extracting}
-              onClick={handleExtract}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-4 py-2 text-xs font-extrabold text-[var(--accent-ink)] disabled:opacity-60"
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              {extracting ? "正在提炼配方…" : "AI 一键提炼"}
-            </button>
-          </div>
-
-          {extractError ? (
-            <p className="mt-2.5 flex items-center gap-1.5 text-xs text-[var(--coral)]">
-              <AlertCircle className="h-3.5 w-3.5 shrink-0" />
-              {extractError}
-            </p>
-          ) : null}
-        </section>
-
-        <section className="space-y-5 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-5">
-          <h2 className="text-sm font-black">Step B · 结构化作品与配方信息</h2>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <label className="space-y-1 text-xs">
-              <span className="font-bold text-[var(--dim)]">作品标题 *</span>
+          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <label className="block">
+              <span className="text-xs font-bold text-[var(--dim)]">作品名称 *</span>
               <input
+                type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="例如：像素番茄钟 Pixel Focus"
-                className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs focus:border-[var(--accent)] focus:outline-none"
+                placeholder="例如：极简倒数日"
+                className="mt-1.5 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm focus:border-[var(--accent)] focus:outline-none"
               />
             </label>
 
-            <label className="space-y-1 text-xs">
-              <span className="font-bold text-[var(--dim)]">作者昵称 / Handle</span>
-              <div className="grid grid-cols-2 gap-2">
-                <input
-                  value={author}
-                  onChange={(e) => setAuthor(e.target.value)}
-                  placeholder="昵称（如：林墨）"
-                  className="rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs focus:border-[var(--accent)] focus:outline-none"
-                />
-                <input
-                  value={authorHandle}
-                  onChange={(e) => setAuthorHandle(e.target.value)}
-                  placeholder="@handle"
-                  className="rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs focus:border-[var(--accent)] focus:outline-none"
-                />
-              </div>
+            <label className="block">
+              <span className="text-xs font-bold text-[var(--dim)]">你的昵称 *</span>
+              <input
+                type="text"
+                value={author}
+                onChange={(e) => setAuthor(e.target.value)}
+                placeholder="例如：小明"
+                className="mt-1.5 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm focus:border-[var(--accent)] focus:outline-none"
+              />
             </label>
           </div>
 
-          <label className="block space-y-1 text-xs">
-            <span className="font-bold text-[var(--dim)]">一句话简介 *</span>
+          <label className="mt-4 block">
+            <span className="text-xs font-bold text-[var(--dim)]">一句话介绍（至少 10 个字）*</span>
             <textarea
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
               rows={2}
-              placeholder="10~240 字，说清解决什么痛点与最大亮点"
-              className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs focus:border-[var(--accent)] focus:outline-none"
+              placeholder="告诉大家这个作品是干嘛的、有什么好玩的地方…"
+              className="mt-1.5 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm focus:border-[var(--accent)] focus:outline-none"
             />
           </label>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div className="space-y-1.5 text-xs">
-              <span className="font-bold text-[var(--dim)]">作品形态 *</span>
-              <div className="flex flex-wrap gap-1.5">
-                {VALID_TYPES.map((t) => (
-                  <button
-                    key={t}
-                    type="button"
-                    onClick={() => setType(t)}
-                    className="rounded-full px-3 py-1 text-xs font-bold"
-                    style={
-                      type === t
-                        ? { background: "var(--accent)", color: "var(--accent-ink)" }
-                        : { background: "var(--bg)", color: "var(--dim)" }
-                    }
-                  >
-                    {TYPE_LABEL[t]}
-                  </button>
-                ))}
-              </div>
-            </div>
+          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <label className="block">
+              <span className="text-xs font-bold text-[var(--dim)]">作品形态</span>
+              <select
+                value={type}
+                onChange={(e) => setType(e.target.value as WorkType)}
+                className="mt-1.5 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm focus:border-[var(--accent)] focus:outline-none"
+              >
+                <option value="web">网页作品</option>
+                <option value="miniprogram">微信小程序</option>
+                <option value="app">手机 App</option>
+                <option value="extension">浏览器小工具</option>
+              </select>
+            </label>
 
-            <div className="space-y-1.5 text-xs">
-              <span className="font-bold text-[var(--dim)]">应用场景 *</span>
+            <label className="block">
+              <span className="text-xs font-bold text-[var(--dim)]">作品分类</span>
               <select
                 value={scene}
                 onChange={(e) => setScene(e.target.value as SceneCategory)}
-                className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs focus:border-[var(--accent)] focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm focus:border-[var(--accent)] focus:outline-none"
               >
                 {VALID_SCENES.map((s) => (
                   <option key={s} value={s}>
@@ -365,43 +357,35 @@ export function SubmitStudioClient() {
                   </option>
                 ))}
               </select>
-            </div>
+            </label>
 
-            <div className="grid grid-cols-2 gap-2 text-xs">
-              <label className="space-y-1">
-                <span className="font-bold text-[var(--dim)]">模型</span>
-                <input
-                  value={model}
-                  onChange={(e) => setModel(e.target.value)}
-                  className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs focus:border-[var(--accent)] focus:outline-none"
-                />
-              </label>
-              <label className="space-y-1">
-                <span className="font-bold text-[var(--dim)]">耗时</span>
-                <input
-                  value={duration}
-                  onChange={(e) => setDuration(e.target.value)}
-                  className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs focus:border-[var(--accent)] focus:outline-none"
-                />
-              </label>
-            </div>
+            <label className="block">
+              <span className="text-xs font-bold text-[var(--dim)]">大约花了多久</span>
+              <input
+                type="text"
+                value={duration}
+                onChange={(e) => setDuration(e.target.value)}
+                placeholder="例如：30 分钟"
+                className="mt-1.5 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm focus:border-[var(--accent)] focus:outline-none"
+              />
+            </label>
           </div>
 
-          <div className="space-y-1.5 text-xs">
-            <span className="font-bold text-[var(--dim)]">使用的工具栈 *（可多选）</span>
-            <div className="flex flex-wrap gap-1.5">
-              {VALID_TOOLS.map((t) => {
+          <div className="mt-4">
+            <span className="text-xs font-bold text-[var(--dim)]">用到的 AI 工具（可多选）</span>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {TOOL_LIST.map((t) => {
                 const active = tools.includes(t);
                 return (
                   <button
                     key={t}
                     type="button"
                     onClick={() => toggleTool(t)}
-                    className="rounded-full border px-3 py-1 text-xs font-bold"
+                    className="rounded-full border px-3 py-1 text-xs font-bold transition-colors"
                     style={
                       active
-                        ? { borderColor: "var(--accent)", background: "rgba(184,241,53,0.12)", color: "var(--accent)" }
-                        : { borderColor: "var(--border)", background: "var(--bg)", color: "var(--dim)" }
+                        ? { borderColor: "var(--accent)", background: "var(--accent)", color: "var(--accent-ink)" }
+                        : { borderColor: "var(--border)", color: "var(--dim)" }
                     }
                   >
                     {t}
@@ -411,262 +395,261 @@ export function SubmitStudioClient() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 rounded-xl border border-[var(--border)] bg-[var(--bg)]/60 p-4 sm:grid-cols-2">
-            {(type === "web" || type === "app" || type === "extension") && (
-              <label className="space-y-1 text-xs">
-                <span className="font-bold text-[var(--dim)]">
-                  在线体验链接（https://）{type === "web" ? " *" : ""}
-                </span>
+          {/* Dynamic experience link slots */}
+          <div className="mt-5 rounded-xl border border-[var(--border)] bg-[var(--bg)]/60 p-4">
+            <div className="text-xs font-extrabold text-[var(--accent)]">
+              大家怎么体验你的作品？
+            </div>
+
+            {type === "web" ? (
+              <label className="mt-3 block">
+                <span className="text-xs text-[var(--dim)]">在线访问网址（以 https:// 开头）*</span>
                 <input
+                  type="url"
                   value={liveUrl}
                   onChange={(e) => setLiveUrl(e.target.value)}
-                  placeholder="https://your-demo.vercel.app"
-                  className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs focus:border-[var(--accent)] focus:outline-none"
+                  placeholder="https://..."
+                  className="mt-1.5 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm focus:border-[var(--accent)] focus:outline-none"
                 />
               </label>
-            )}
+            ) : null}
 
-            {type === "miniprogram" && (
-              <label className="space-y-1 text-xs">
-                <span className="font-bold text-[var(--dim)]">微信小程序口令 *</span>
-                <input
-                  value={wxCommand}
-                  onChange={(e) => setWxCommand(e.target.value)}
-                  placeholder="#小程序://作品名/abc123"
-                  className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs focus:border-[var(--accent)] focus:outline-none"
-                />
-              </label>
-            )}
-
-            {type === "app" && (
-              <>
-                <label className="space-y-1 text-xs">
-                  <span className="font-bold text-[var(--dim)]">iOS / TestFlight 链接</span>
+            {type === "miniprogram" ? (
+              <div className="mt-3 space-y-3">
+                <label className="block">
+                  <span className="text-xs text-[var(--dim)]">
+                    官方小程序码图片链接（推荐：在微信公众平台下载小程序码后上传图床）
+                  </span>
                   <input
-                    value={iosUrl}
-                    onChange={(e) => setIosUrl(e.target.value)}
-                    placeholder="https://testflight.apple.com/join/..."
-                    className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs focus:border-[var(--accent)] focus:outline-none"
+                    type="url"
+                    value={wxQrUrl}
+                    onChange={(e) => setWxQrUrl(e.target.value)}
+                    placeholder="https://.../miniprogram-qr.png"
+                    className="mt-1.5 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm focus:border-[var(--accent)] focus:outline-none"
                   />
                 </label>
-                <label className="space-y-1 text-xs">
-                  <span className="font-bold text-[var(--dim)]">Android / APK 链接</span>
+                <label className="block">
+                  <span className="text-xs text-[var(--dim)]">微信口令（从小程序右上角「复制链接」获取）</span>
                   <input
-                    value={androidUrl}
-                    onChange={(e) => setAndroidUrl(e.target.value)}
+                    type="text"
+                    value={wxCommand}
+                    onChange={(e) => setWxCommand(e.target.value)}
+                    placeholder="#小程序://你的小程序/xxxxxx"
+                    className="mt-1.5 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm focus:border-[var(--accent)] focus:outline-none"
+                  />
+                </label>
+              </div>
+            ) : null}
+
+            {type === "app" ? (
+              <div className="mt-3 space-y-3">
+                <label className="block">
+                  <span className="text-xs text-[var(--dim)]">网页试玩版链接（如有，访客不用下载就能先玩）</span>
+                  <input
+                    type="url"
+                    value={liveUrl}
+                    onChange={(e) => setLiveUrl(e.target.value)}
                     placeholder="https://..."
-                    className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs focus:border-[var(--accent)] focus:outline-none"
+                    className="mt-1.5 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm focus:border-[var(--accent)] focus:outline-none"
                   />
                 </label>
-                <label className="flex items-center gap-2 text-xs text-[var(--dim)]">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <label className="block">
+                    <span className="text-xs text-[var(--dim)]">苹果端链接（App Store / TestFlight）</span>
+                    <input
+                      type="url"
+                      value={iosUrl}
+                      onChange={(e) => setIosUrl(e.target.value)}
+                      placeholder="https://..."
+                      className="mt-1.5 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm focus:border-[var(--accent)] focus:outline-none"
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="text-xs text-[var(--dim)]">安卓端下载链接</span>
+                    <input
+                      type="url"
+                      value={androidUrl}
+                      onChange={(e) => setAndroidUrl(e.target.value)}
+                      placeholder="https://..."
+                      className="mt-1.5 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm focus:border-[var(--accent)] focus:outline-none"
+                    />
+                  </label>
+                </div>
+                <label className="inline-flex items-center gap-2 text-xs text-[var(--dim)]">
                   <input
                     type="checkbox"
                     checked={isTestFlight}
                     onChange={(e) => setIsTestFlight(e.target.checked)}
                   />
-                  iOS 链接为 TestFlight（将自动纳入过期巡检）
+                  苹果链接是 TestFlight 公测链（系统会自动提醒你续期）
                 </label>
-              </>
-            )}
+              </div>
+            ) : null}
 
-            {type === "extension" && (
-              <label className="space-y-1 text-xs">
-                <span className="font-bold text-[var(--dim)]">Chrome / Edge 商店链接</span>
-                <input
-                  value={storeUrl}
-                  onChange={(e) => setStoreUrl(e.target.value)}
-                  placeholder="https://chromewebstore.google.com/..."
-                  className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs focus:border-[var(--accent)] focus:outline-none"
-                />
-              </label>
-            )}
-
-            <label className="space-y-1 text-xs">
-              <span className="font-bold text-[var(--dim)]">源码仓库链接（可选）</span>
-              <input
-                value={sourceUrl}
-                onChange={(e) => setSourceUrl(e.target.value)}
-                placeholder="https://github.com/..."
-                className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs focus:border-[var(--accent)] focus:outline-none"
-              />
-            </label>
+            {type === "extension" ? (
+              <div className="mt-3 space-y-3">
+                <label className="block">
+                  <span className="text-xs text-[var(--dim)]">插件商店地址 *</span>
+                  <input
+                    type="url"
+                    value={storeUrl}
+                    onChange={(e) => setStoreUrl(e.target.value)}
+                    placeholder="https://..."
+                    className="mt-1.5 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm focus:border-[var(--accent)] focus:outline-none"
+                  />
+                </label>
+                <label className="block">
+                  <span className="text-xs text-[var(--dim)]">在线演示页面链接（选填）</span>
+                  <input
+                    type="url"
+                    value={liveUrl}
+                    onChange={(e) => setLiveUrl(e.target.value)}
+                    placeholder="https://..."
+                    className="mt-1.5 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm focus:border-[var(--accent)] focus:outline-none"
+                  />
+                </label>
+              </div>
+            ) : null}
           </div>
+        </section>
 
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-extrabold">分步 Prompt 菜谱 *（支持 {"{{变量}}"} 模板）</span>
-              <button
-                type="button"
-                onClick={() =>
-                  setSteps((prev) => [
-                    ...prev,
-                    {
-                      step: prev.length + 1,
-                      stage: `Step ${prev.length + 1} · 进阶迭代`,
-                      title: `第 ${prev.length + 1} 步优化`,
-                      prompt: "",
-                    },
-                  ])
-                }
-                className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--bg)] px-3 py-1 text-xs font-bold hover:border-[var(--accent)]"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                新增步骤
-              </button>
+        {/* Step 3: Prompt Steps */}
+        <section className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="rounded-full bg-[var(--accent)] px-2.5 py-0.5 text-xs font-black text-[var(--accent-ink)]">
+                第 3 步
+              </span>
+              <h2 className="text-base font-extrabold">核对给别人抄作业的步骤</h2>
             </div>
+            <button
+              type="button"
+              onClick={addStep}
+              className="inline-flex items-center gap-1 rounded-full bg-[var(--surface-alt)] px-3 py-1 text-xs font-bold hover:bg-[var(--border)]"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              加一步
+            </button>
+          </div>
+          <p className="mt-1.5 text-xs text-[var(--dim)]">
+            小技巧：把关键词用双花括号括起来，比如 <code className="text-[var(--accent)]">{"{{倒数日}}"}</code>，别人浏览时就能直接改成自己的主题。
+          </p>
 
+          <div className="mt-4 space-y-3">
             {steps.map((s, idx) => (
               <div
                 key={idx}
-                className="space-y-2 rounded-xl border border-[var(--border)] bg-[var(--bg)]/60 p-3.5"
+                className="rounded-xl border border-[var(--border)] bg-[var(--bg)]/60 p-4"
               >
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex items-center justify-between gap-2">
                   <input
-                    value={s.stage}
-                    onChange={(e) =>
-                      setSteps((prev) =>
-                        prev.map((item, i) => (i === idx ? { ...item, stage: e.target.value } : item)),
-                      )
-                    }
-                    className="w-44 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]"
-                  />
-                  <input
+                    type="text"
                     value={s.title}
-                    onChange={(e) =>
-                      setSteps((prev) =>
-                        prev.map((item, i) => (i === idx ? { ...item, title: e.target.value } : item)),
-                      )
-                    }
-                    placeholder="步骤标题"
-                    className="flex-1 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 text-xs font-bold"
+                    onChange={(e) => updateStep(idx, { title: e.target.value })}
+                    placeholder={`第 ${idx + 1} 步标题`}
+                    className="flex-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-bold focus:border-[var(--accent)] focus:outline-none"
                   />
-                  {steps.length > 1 && (
+                  {steps.length > 1 ? (
                     <button
                       type="button"
-                      onClick={() => setSteps((prev) => prev.filter((_, i) => i !== idx))}
-                      aria-label="删除步骤"
-                      className="rounded-lg p-1.5 text-[var(--dim)] hover:text-[var(--coral)]"
+                      onClick={() => removeStep(idx)}
+                      aria-label="删除这一步"
+                      className="rounded-full p-1.5 text-[var(--dim)] hover:text-[var(--coral)]"
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      <Trash2 className="h-4 w-4" />
                     </button>
-                  )}
+                  ) : null}
                 </div>
 
                 <textarea
                   value={s.prompt}
-                  onChange={(e) =>
-                    setSteps((prev) =>
-                      prev.map((item, i) => (i === idx ? { ...item, prompt: e.target.value } : item)),
-                    )
-                  }
+                  onChange={(e) => updateStep(idx, { prompt: e.target.value })}
                   rows={3}
-                  placeholder="输入该阶段的 Prompt，可用 {{主题名}} 标记可替换变量…"
-                  className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] p-2.5 text-xs leading-relaxed focus:border-[var(--accent)] focus:outline-none"
+                  placeholder="写下你发给 AI 的核心提示词…"
+                  className="mt-2.5 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] p-2.5 text-xs leading-relaxed focus:border-[var(--accent)] focus:outline-none"
                 />
 
                 <input
-                  value={s.tip || ""}
-                  onChange={(e) =>
-                    setSteps((prev) =>
-                      prev.map((item, i) => (i === idx ? { ...item, tip: e.target.value } : item)),
-                    )
-                  }
-                  placeholder="避坑提示（可选）"
-                  className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-xs text-[var(--dim)]"
+                  type="text"
+                  value={s.tip ?? ""}
+                  onChange={(e) => updateStep(idx, { tip: e.target.value })}
+                  placeholder="避坑小贴士（选填，例如：哪一步容易出错）"
+                  className="mt-2 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs text-[var(--dim)] focus:border-[var(--accent)] focus:outline-none"
                 />
               </div>
             ))}
           </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <label className="space-y-1 text-xs">
-              <span className="font-bold text-[var(--dim)]">核心亮点（每行一条）</span>
-              <textarea
-                value={highlightsText}
-                onChange={(e) => setHighlightsText(e.target.value)}
-                rows={3}
-                placeholder="零后端依赖&#10;支持本地缓存"
-                className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] p-2.5 text-xs focus:border-[var(--accent)] focus:outline-none"
-              />
-            </label>
-
-            <div className="space-y-1 text-xs">
-              <div className="flex items-center justify-between">
-                <span className="font-bold text-[var(--dim)]">全局规则文件（可选）</span>
-                <input
-                  value={ruleFilename}
-                  onChange={(e) => setRuleFilename(e.target.value)}
-                  className="w-32 rounded-md border border-[var(--border)] bg-[var(--bg)] px-2 py-0.5 text-[11px]"
-                />
-              </div>
-              <textarea
-                value={ruleContent}
-                onChange={(e) => setRuleContent(e.target.value)}
-                rows={3}
-                placeholder="# .cursorrules / CLAUDE.md 内容…"
-                className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] p-2.5 font-mono text-xs focus:border-[var(--accent)] focus:outline-none"
-              />
-            </div>
-          </div>
-
-          {errors.length > 0 && (
-            <div className="rounded-xl border border-[var(--coral)]/40 bg-[var(--coral)]/10 p-3.5 text-xs text-[var(--coral)]">
-              <p className="font-bold">请先修正以下问题：</p>
-              <ul className="mt-1 list-disc space-y-0.5 pl-4">
-                {errors.map((err) => (
-                  <li key={err}>{err}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          <div className="flex flex-wrap items-center gap-2.5 pt-2">
-            <button
-              type="button"
-              onClick={handleSaveLocalAndPreview}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-5 py-2.5 text-xs font-extrabold text-[var(--accent-ink)]"
-            >
-              <Rocket className="h-4 w-4" />
-              保存到本地广场并生成预览
-            </button>
-
-            <button
-              type="button"
-              onClick={handleCopyJson}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--bg)] px-4 py-2.5 text-xs font-bold hover:border-[var(--accent)]"
-            >
-              {copiedJson ? <Check className="h-3.5 w-3.5 text-[var(--accent)]" /> : <Copy className="h-3.5 w-3.5" />}
-              {copiedJson ? "已复制配方 JSON" : "复制结构化 JSON"}
-            </button>
-          </div>
-
-          {publishedWork && (
-            <div className="rounded-xl border border-[var(--accent)]/40 bg-[var(--accent)]/10 p-4 text-xs">
-              <p className="font-black text-[var(--accent)]">
-                ✅ 「{publishedWork.title}」已保存到本地发现广场！
-              </p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => router.push(`/work/${publishedWork.slug}`)}
-                  className="rounded-full bg-[var(--accent)] px-4 py-1.5 font-extrabold text-[var(--accent-ink)]"
-                >
-                  立即打开详情页体验 →
-                </button>
-                <a
-                  href={buildGitHubSubmissionUrl(publishedWork)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--bg)] px-4 py-1.5 font-bold text-[var(--text)] hover:border-[var(--accent)]"
-                >
-                  提交到 GitHub 审核入库
-                  <ExternalLink className="h-3.5 w-3.5" />
-                </a>
-              </div>
-            </div>
-          )}
         </section>
-      </main>
-    </div>
+
+        {errors.length > 0 ? (
+          <div className="rounded-xl border border-[var(--coral)]/40 bg-[var(--coral)]/10 p-4 text-xs text-[var(--coral)]">
+            <p className="font-extrabold">还有这几项需要补充：</p>
+            <ul className="mt-1.5 list-disc space-y-1 pl-4">
+              {errors.map((err, i) => (
+                <li key={i}>{err}</li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-xs text-[var(--dim)]">
+            提交即表示确认作品为本人原创或已获授权，并同意按{" "}
+            <Link href="/terms" className="underline hover:text-[var(--text)]">
+              用户协议（CC BY 4.0）
+            </Link>{" "}
+            分享步骤。
+          </p>
+
+          <button
+            type="submit"
+            className="inline-flex items-center gap-1.5 rounded-full px-6 py-3 text-sm font-extrabold"
+            style={{ background: "var(--accent)", color: "var(--accent-ink)" }}
+          >
+            <Sparkles className="h-4 w-4" aria-hidden />
+            生成作品预览页
+          </button>
+        </div>
+      </form>
+
+      {savedDraft ? (
+        <section className="mt-8 rounded-[var(--radius)] border border-[var(--accent)]/50 bg-[var(--accent)]/10 p-5">
+          <h3 className="text-base font-black text-[var(--accent)]">
+            🎉 作品预览页已生成！
+          </h3>
+          <p className="mt-1.5 text-xs leading-relaxed text-[var(--text)]/90">
+            你可以先点下方按钮在本机看实际展示效果；确认满意后，复制整理好的投稿内容发给站长，审核通过就会正式上架到首页。
+          </p>
+
+          <div className="mt-4 flex flex-wrap gap-2.5">
+            <Link
+              href={`/preview/draft?slug=${encodeURIComponent(savedDraft.slug)}`}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-4 py-2 text-xs font-extrabold text-[var(--accent-ink)]"
+            >
+              立即预览我的作品页 →
+            </Link>
+
+            <button
+              type="button"
+              onClick={handleCopySubmissionPackage}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface)] px-4 py-2 text-xs font-bold text-[var(--text)] hover:bg-[var(--surface-alt)]"
+            >
+              {copiedPkg ? <Check className="h-3.5 w-3.5 text-[var(--accent)]" /> : <Copy className="h-3.5 w-3.5" />}
+              {copiedPkg ? "已复制投稿内容（可发给站长审核）" : "复制投稿内容发给站长"}
+            </button>
+
+            <a
+              href={buildGitHubSubmissionUrl(savedDraft)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-xs font-bold text-[var(--dim)] hover:text-[var(--text)]"
+            >
+              开发者通道：GitHub 提交
+              <ExternalLink className="h-3 w-3" aria-hidden />
+            </a>
+          </div>
+        </section>
+      ) : null}
+    </main>
   );
 }

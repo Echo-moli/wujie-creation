@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import QRCode from "qrcode";
+import { useEffect, useState } from "react";
 import {
   AlertTriangle,
   Check,
@@ -28,51 +27,26 @@ export function ExperienceStage({
 }: {
   work: WorkItem;
   onLikeFromReturn: () => void;
-  nextSlug: string;
+  nextSlug?: string;
 }) {
   const [viewport, setViewport] = useState<"desktop" | "mobile">(
     work.type === "app" ? "mobile" : "desktop",
   );
   const [reloadNonce, setReloadNonce] = useState(0);
+  const [forceEmbed, setForceEmbed] = useState(false);
   const [copiedWx, setCopiedWx] = useState(false);
   const [wxReturnPrompt, setWxReturnPrompt] = useState(false);
   const [waitingWxReturn, setWaitingWxReturn] = useState(false);
-  const [qrDataUrl, setQrDataUrl] = useState<string>("");
   const [visitorOs, setVisitorOs] = useState<"ios" | "android" | "desktop">("desktop");
-
-  const safeLiveUrl = isSafeHttpUrl(work.links.liveUrl) ? work.links.liveUrl : undefined;
-  const safeDemoUrl = isSafeHttpUrl(work.links.demoUrl) ? work.links.demoUrl : undefined;
-  const safeWxQrUrl = isSafeHttpUrl(work.links.wxQrUrl) ? work.links.wxQrUrl : undefined;
-  const safeIosUrl = isSafeHttpUrl(work.links.iosUrl) ? work.links.iosUrl : undefined;
-  const safeAndroidUrl = isSafeHttpUrl(work.links.androidUrl) ? work.links.androidUrl : undefined;
-  const safeStoreUrl = isSafeHttpUrl(work.links.storeUrl) ? work.links.storeUrl : undefined;
-
-  const hasHealthWarn = work.health?.status === "degraded" || work.health?.status === "expired";
+  const [isWeChatBrowser, setIsWeChatBrowser] = useState(false);
 
   useEffect(() => {
     const ua = navigator.userAgent.toLowerCase();
     if (/iphone|ipad|ipod/.test(ua)) setVisitorOs("ios");
     else if (/android/.test(ua)) setVisitorOs("android");
     else setVisitorOs("desktop");
+    setIsWeChatBrowser(/micromessenger/.test(ua));
   }, []);
-
-  useEffect(() => {
-    const target = safeWxQrUrl ? null : work.links.wxCommand || safeLiveUrl || "";
-    if (!target) return;
-    let active = true;
-    QRCode.toDataURL(target, {
-      width: 220,
-      margin: 2,
-      color: { dark: "#101013", light: "#ffffff" },
-    })
-      .then((url) => {
-        if (active) setQrDataUrl(url);
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, [work.links.wxCommand, safeWxQrUrl, safeLiveUrl]);
 
   useEffect(() => {
     if (!waitingWxReturn) return;
@@ -91,7 +65,7 @@ export function ExperienceStage({
     try {
       await navigator.clipboard.writeText(cmd);
       setCopiedWx(true);
-      setTimeout(() => setCopiedWx(false), 3000);
+      setTimeout(() => setCopiedWx(false), 5000);
     } catch {}
     setWaitingWxReturn(true);
     window.location.href = "weixin://";
@@ -102,11 +76,21 @@ export function ExperienceStage({
     try {
       await navigator.clipboard.writeText(cmd);
       setCopiedWx(true);
-      setTimeout(() => setCopiedWx(false), 2500);
+      setTimeout(() => setCopiedWx(false), 3000);
     } catch {}
   }
 
-  const embedUrl = safeLiveUrl || safeDemoUrl;
+  const rawEmbedUrl = work.links.liveUrl || work.links.demoUrl;
+  const embedUrl = isSafeHttpUrl(rawEmbedUrl) ? rawEmbedUrl : undefined;
+  const safeWxQrUrl = isSafeHttpUrl(work.links.wxQrUrl) ? work.links.wxQrUrl : undefined;
+  const safeIosUrl = isSafeHttpUrl(work.links.iosUrl) ? work.links.iosUrl : undefined;
+  const safeAndroidUrl = isSafeHttpUrl(work.links.androidUrl) ? work.links.androidUrl : undefined;
+  const safeStoreUrl = isSafeHttpUrl(work.links.storeUrl) ? work.links.storeUrl : undefined;
+  const safeCoverUrl = isSafeHttpUrl(work.coverUrl) ? work.coverUrl : undefined;
+
+  const canEmbedInline = Boolean(embedUrl) && (work.health?.embeddable !== false || forceEmbed);
+  const showHealthWarning =
+    work.health && (work.health.status === "degraded" || work.health.status === "expired");
 
   return (
     <section className="flex h-full flex-col overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)]">
@@ -117,55 +101,59 @@ export function ExperienceStage({
             className="inline-flex items-center gap-1 rounded-full bg-[var(--bg)] px-3 py-1.5 text-xs font-bold text-[var(--text)] hover:bg-[var(--border)]"
           >
             <ChevronLeft className="h-3.5 w-3.5" aria-hidden />
-            返回广场
+            返回首页
           </Link>
 
           <span className="hidden items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-[11px] font-medium text-amber-300 sm:inline-flex">
             <ShieldAlert className="h-3 w-3 shrink-0" aria-hidden />
-            第三方作品，请勿输入敏感密码
+            作者自有页面，请勿输入账号密码或隐私信息
           </span>
         </div>
 
         <div className="flex items-center gap-1.5">
           {embedUrl ? (
             <>
-              <div className="flex rounded-full border border-[var(--border)] bg-[var(--bg)] p-0.5">
-                <button
-                  type="button"
-                  onClick={() => setViewport("desktop")}
-                  aria-label="PC 宽屏视图"
-                  className="rounded-full p-1.5 text-xs transition-colors"
-                  style={
-                    viewport === "desktop"
-                      ? { background: "var(--surface-alt)", color: "var(--accent)" }
-                      : { color: "var(--dim)" }
-                  }
-                >
-                  <Monitor className="h-3.5 w-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setViewport("mobile")}
-                  aria-label="手机框视图"
-                  className="rounded-full p-1.5 text-xs transition-colors"
-                  style={
-                    viewport === "mobile"
-                      ? { background: "var(--surface-alt)", color: "var(--accent)" }
-                      : { color: "var(--dim)" }
-                  }
-                >
-                  <Smartphone className="h-3.5 w-3.5" />
-                </button>
-              </div>
+              {canEmbedInline ? (
+                <>
+                  <div className="flex rounded-full border border-[var(--border)] bg-[var(--bg)] p-0.5">
+                    <button
+                      type="button"
+                      onClick={() => setViewport("desktop")}
+                      aria-label="电脑宽屏视图"
+                      className="rounded-full p-1.5 text-xs transition-colors"
+                      style={
+                        viewport === "desktop"
+                          ? { background: "var(--surface-alt)", color: "var(--accent)" }
+                          : { color: "var(--dim)" }
+                      }
+                    >
+                      <Monitor className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setViewport("mobile")}
+                      aria-label="手机框视图"
+                      className="rounded-full p-1.5 text-xs transition-colors"
+                      style={
+                        viewport === "mobile"
+                          ? { background: "var(--surface-alt)", color: "var(--accent)" }
+                          : { color: "var(--dim)" }
+                      }
+                    >
+                      <Smartphone className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
 
-              <button
-                type="button"
-                onClick={() => setReloadNonce((n) => n + 1)}
-                aria-label="重新加载预览"
-                className="rounded-full border border-[var(--border)] bg-[var(--bg)] p-1.5 text-[var(--dim)] hover:text-[var(--text)]"
-              >
-                <RotateCw className="h-3.5 w-3.5" />
-              </button>
+                  <button
+                    type="button"
+                    onClick={() => setReloadNonce((n) => n + 1)}
+                    aria-label="刷新体验画面"
+                    className="rounded-full border border-[var(--border)] bg-[var(--bg)] p-1.5 text-[var(--dim)] hover:text-[var(--text)]"
+                  >
+                    <RotateCw className="h-3.5 w-3.5" />
+                  </button>
+                </>
+              ) : null}
 
               <a
                 href={embedUrl}
@@ -181,30 +169,14 @@ export function ExperienceStage({
         </div>
       </div>
 
-      {hasHealthWarn ? (
-        <div
-          role="status"
-          className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-500/30 bg-amber-500/10 px-4 py-2 text-xs text-amber-200"
-        >
-          <div className="flex items-center gap-2">
-            <AlertTriangle className="h-4 w-4 shrink-0 text-amber-300" aria-hidden />
-            <span>
-              {work.health?.testFlightWarning
-                ? "巡检提示：该作品的 TestFlight 名额可能已满或已过期。"
-                : `巡检提示：在线体验链接最近检测异常（${work.health?.note || "可能无法嵌入或暂时离线"}）。`}
-              右侧 Prompt 配方仍可完整复刻！
-            </span>
-          </div>
-          {embedUrl ? (
-            <a
-              href={embedUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="shrink-0 font-bold text-amber-300 underline hover:text-amber-200"
-            >
-              尝试新窗口打开 →
-            </a>
-          ) : null}
+      {showHealthWarning ? (
+        <div className="flex items-center gap-2 border-b border-amber-500/30 bg-amber-500/10 px-4 py-2 text-xs text-amber-200">
+          <AlertTriangle className="h-4 w-4 shrink-0 text-amber-400" aria-hidden />
+          <span>
+            {work.health?.status === "expired"
+              ? "苹果 TestFlight 体验名额可能已满或已过期，但右侧的制作步骤仍可正常照着做。"
+              : `该作品的外部体验链接最近巡检有波动（${work.health?.note || "暂不可达"}），右侧步骤卡片仍可正常使用。`}
+          </span>
         </div>
       ) : null}
 
@@ -213,30 +185,36 @@ export function ExperienceStage({
           <div className="flex w-full max-w-md flex-col items-center rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 text-center shadow-xl">
             <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--coral)]/15 px-3 py-1 text-xs font-bold text-[var(--coral)]">
               <QrCode className="h-3.5 w-3.5" aria-hidden />
-              微信小程序 · 零成本直达体验
+              微信小程序体验入口
             </div>
 
             <h2 className="mt-3 text-xl font-black">{work.title}</h2>
             <p className="mt-1.5 text-sm text-[var(--dim)]">
-              PC 端可直接微信扫码；手机端点击下方按钮自动复制口令并拉起微信。
+              {isWeChatBrowser
+                ? "检测到你正在微信里浏览，长按下方小程序码即可直接打开。"
+                : "用微信扫一扫下方官方小程序码，或在手机上复制微信口令打开。"}
             </p>
 
-            <div className="mt-5 rounded-2xl bg-white p-3 shadow-inner">
-              {safeWxQrUrl ? (
-                <Image src={safeWxQrUrl} alt={`${work.title} 小程序码`} width={176} height={176} unoptimized className="h-44 w-44 object-contain" />
-              ) : qrDataUrl ? (
-                <Image src={qrDataUrl} alt={`${work.title} 体验二维码`} width={176} height={176} unoptimized className="h-44 w-44" />
-              ) : (
-                <div className="flex h-44 w-44 items-center justify-center text-xs text-zinc-500">
-                  生成小程序码中…
-                </div>
-              )}
-            </div>
+            {safeWxQrUrl ? (
+              <div className="mt-5 rounded-2xl bg-white p-3 shadow-inner">
+                <Image
+                  src={safeWxQrUrl}
+                  alt={`${work.title} 官方小程序码`}
+                  width={184}
+                  height={184}
+                  className="h-46 w-46 object-contain"
+                />
+              </div>
+            ) : (
+              <div className="mt-5 rounded-2xl border border-dashed border-[var(--border)] bg-[var(--bg)] px-5 py-6 text-xs text-[var(--dim)]">
+                作者暂未上传官方小程序码图片，请使用下方微信口令打开。
+              </div>
+            )}
 
             {work.links.wxCommand ? (
               <div className="mt-4 w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-left">
                 <div className="text-[11px] font-semibold text-[var(--dim)]">
-                  微信口令（粘贴到任意聊天窗口点击即可）
+                  微信口令（粘贴到「文件传输助手」或任意聊天框点击即可）
                 </div>
                 <div className="mt-1 flex items-center justify-between gap-2">
                   <code className="truncate text-xs text-[var(--accent)]">{work.links.wxCommand}</code>
@@ -252,19 +230,21 @@ export function ExperienceStage({
               </div>
             ) : null}
 
-            <button
-              type="button"
-              onClick={handleWeChatLaunch}
-              className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-extrabold transition-transform active:scale-95"
-              style={{ background: "var(--accent)", color: "var(--accent-ink)" }}
-            >
-              <Smartphone className="h-4 w-4" aria-hidden />
-              去微信体验（自动复制口令并拉起）
-            </button>
+            {!isWeChatBrowser && work.links.wxCommand ? (
+              <button
+                type="button"
+                onClick={handleWeChatLaunch}
+                className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-extrabold transition-transform active:scale-95"
+                style={{ background: "var(--accent)", color: "var(--accent-ink)" }}
+              >
+                <Smartphone className="h-4 w-4" aria-hidden />
+                复制口令并去微信打开
+              </button>
+            ) : null}
 
             {copiedWx ? (
-              <p className="mt-2.5 text-xs font-medium text-[var(--accent)]">
-                已复制口令！打开微信后粘贴到任意聊天框点击即可进入。
+              <p className="mt-2.5 text-xs leading-relaxed text-[var(--accent)]">
+                已复制口令！如果浏览器没有自动跳到微信，请手动打开微信，把口令发给「文件传输助手」再点击就能进入。
               </p>
             ) : null}
 
@@ -272,10 +252,10 @@ export function ExperienceStage({
               <div className="mt-4 w-full rounded-xl border border-[var(--accent)]/40 bg-[var(--accent)]/10 p-3.5 text-left">
                 <div className="flex items-center gap-1.5 text-sm font-bold text-[var(--accent)]">
                   <Sparkles className="h-4 w-4" aria-hidden />
-                  体验完了？
+                  刚刚体验完了吗？
                 </div>
                 <p className="mt-1 text-xs text-[var(--text)]/80">
-                  喜欢这个小程序的话，顺手点个赞或直接抄右侧的 Prompt 配方吧！
+                  觉得不错可以点个赞，或者直接看右侧步骤，自己也能做出同款！
                 </p>
                 <div className="mt-2.5 flex gap-2">
                   <button
@@ -288,17 +268,19 @@ export function ExperienceStage({
                   >
                     给作品点个赞
                   </button>
-                  <Link
-                    href={`/work/${nextSlug}`}
-                    className="rounded-full bg-[var(--surface-alt)] px-3.5 py-1.5 text-xs font-bold text-[var(--text)]"
-                  >
-                    继续逛下一个
-                  </Link>
+                  {nextSlug ? (
+                    <Link
+                      href={`/work/${nextSlug}`}
+                      className="rounded-full bg-[var(--surface-alt)] px-3.5 py-1.5 text-xs font-bold text-[var(--text)]"
+                    >
+                      继续逛下一个
+                    </Link>
+                  ) : null}
                 </div>
               </div>
             ) : null}
           </div>
-        ) : embedUrl ? (
+        ) : canEmbedInline && embedUrl ? (
           <div
             className={
               viewport === "mobile"
@@ -315,13 +297,42 @@ export function ExperienceStage({
               className="h-full w-full border-0 bg-white"
             />
           </div>
+        ) : embedUrl ? (
+          <div className="flex w-full max-w-md flex-col items-center rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 text-center shadow-xl">
+            {safeCoverUrl ? (
+              <div className="relative mb-4 aspect-[16/10] w-full overflow-hidden rounded-xl border border-[var(--border)]">
+                <Image src={safeCoverUrl} alt={work.title} fill className="object-cover" />
+              </div>
+            ) : (
+              <ExternalLink className="h-10 w-10 text-[var(--accent)]" aria-hidden />
+            )}
+            <h2 className="mt-1 text-lg font-extrabold">{work.title}</h2>
+            <p className="mt-1.5 text-sm text-[var(--dim)]">
+              该作品网站设置了安全限制，无法在页内小窗直接打开。点击下方按钮在新标签页畅玩体验：
+            </p>
+            <a
+              href={embedUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-5 inline-flex w-full items-center justify-center gap-1.5 rounded-full px-5 py-3 text-sm font-extrabold"
+              style={{ background: "var(--accent)", color: "var(--accent-ink)" }}
+            >
+              在新窗口打开体验
+              <ExternalLink className="h-4 w-4" aria-hidden />
+            </a>
+            <button
+              type="button"
+              onClick={() => setForceEmbed(true)}
+              className="mt-3 text-xs text-[var(--dim)] underline hover:text-[var(--text)]"
+            >
+              仍尝试在页内加载
+            </button>
+          </div>
         ) : (
           <div className="flex max-w-md flex-col items-center rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 text-center">
             <Puzzle className="h-10 w-10 text-[var(--accent)]" aria-hidden />
             <h2 className="mt-3 text-lg font-extrabold">{work.title}</h2>
-            <p className="mt-1.5 text-sm text-[var(--dim)]">
-              该作品为本地扩展或独立安装包，请点击下方按钮前往商店安装体验。
-            </p>
+            <p className="mt-1.5 text-sm text-[var(--dim)]">该作品需要前往对应应用商店安装体验。</p>
             {safeStoreUrl ? (
               <a
                 href={safeStoreUrl}
@@ -330,7 +341,7 @@ export function ExperienceStage({
                 className="mt-5 inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-extrabold"
                 style={{ background: "var(--accent)", color: "var(--accent-ink)" }}
               >
-                前往扩展商店安装
+                前往商店安装
                 <ExternalLink className="h-4 w-4" aria-hidden />
               </a>
             ) : null}
@@ -338,60 +349,61 @@ export function ExperienceStage({
         )}
       </div>
 
-      {(work.type === "app" || work.type === "extension") && (
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] bg-[var(--surface-alt)]/60 px-4 py-2.5 text-xs">
-          <span className="font-semibold text-[var(--dim)]">
-            {work.type === "app" ? "安装到真机体验：" : "浏览器扩展商店入口："}
-          </span>
-          <div className="flex flex-wrap items-center gap-2">
-            {safeIosUrl ? (
-              <a
-                href={safeIosUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-full border px-3 py-1 font-bold transition-colors"
-                style={
-                  visitorOs === "ios"
-                    ? { borderColor: "var(--accent)", background: "var(--accent)", color: "var(--accent-ink)" }
-                    : { borderColor: "var(--border)", color: "var(--text)" }
-                }
-              >
-                {work.links.isTestFlight ? "iOS TestFlight" : "App Store"}
-                <ExternalLink className="h-3 w-3" aria-hidden />
-              </a>
-            ) : null}
+      {(work.type === "app" || work.type === "extension") &&
+        (safeIosUrl || safeAndroidUrl || safeStoreUrl) && (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] bg-[var(--surface-alt)]/60 px-4 py-2.5 text-xs">
+            <span className="font-semibold text-[var(--dim)]">
+              {work.type === "app" ? "下载到手机体验：" : "浏览器扩展安装入口："}
+            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              {safeIosUrl ? (
+                <a
+                  href={safeIosUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-full border px-3 py-1 font-bold transition-colors"
+                  style={
+                    visitorOs === "ios"
+                      ? { borderColor: "var(--accent)", background: "var(--accent)", color: "var(--accent-ink)" }
+                      : { borderColor: "var(--border)", color: "var(--text)" }
+                  }
+                >
+                  {work.links.isTestFlight ? "苹果 TestFlight（名额有限）" : "苹果 App Store"}
+                  <ExternalLink className="h-3 w-3" aria-hidden />
+                </a>
+              ) : null}
 
-            {safeAndroidUrl ? (
-              <a
-                href={safeAndroidUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-full border px-3 py-1 font-bold transition-colors"
-                style={
-                  visitorOs === "android"
-                    ? { borderColor: "var(--accent)", background: "var(--accent)", color: "var(--accent-ink)" }
-                    : { borderColor: "var(--border)", color: "var(--text)" }
-                }
-              >
-                Android / Google Play
-                <ExternalLink className="h-3 w-3" aria-hidden />
-              </a>
-            ) : null}
+              {safeAndroidUrl ? (
+                <a
+                  href={safeAndroidUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-full border px-3 py-1 font-bold transition-colors"
+                  style={
+                    visitorOs === "android"
+                      ? { borderColor: "var(--accent)", background: "var(--accent)", color: "var(--accent-ink)" }
+                      : { borderColor: "var(--border)", color: "var(--text)" }
+                  }
+                >
+                  安卓端下载
+                  <ExternalLink className="h-3 w-3" aria-hidden />
+                </a>
+              ) : null}
 
-            {safeStoreUrl ? (
-              <a
-                href={safeStoreUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-full border border-[var(--accent)] bg-[var(--accent)] px-3 py-1 font-bold text-[var(--accent-ink)]"
-              >
-                Chrome 应用商店
-                <ExternalLink className="h-3 w-3" aria-hidden />
-              </a>
-            ) : null}
+              {safeStoreUrl ? (
+                <a
+                  href={safeStoreUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-full border border-[var(--accent)] bg-[var(--accent)] px-3 py-1 font-bold text-[var(--accent-ink)]"
+                >
+                  前往浏览器商店
+                  <ExternalLink className="h-3 w-3" aria-hidden />
+                </a>
+              ) : null}
+            </div>
           </div>
-        </div>
-      )}
+        )}
     </section>
   );
 }

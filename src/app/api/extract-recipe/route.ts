@@ -15,11 +15,8 @@ export async function POST(request: Request) {
   const rate = checkRateLimit(`extract:${ip}`, { limit: 20, windowMs: 60_000 });
   if (!rate.allowed) {
     return NextResponse.json(
-      { ok: false, error: `请求过于频繁，请在 ${rate.retryAfterSec} 秒后重试` },
-      {
-        status: 429,
-        headers: { "Retry-After": String(rate.retryAfterSec) },
-      },
+      { ok: false, error: `操作太快啦，请等 ${rate.retryAfterSec} 秒后再试` },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSec) } },
     );
   }
 
@@ -29,14 +26,14 @@ export async function POST(request: Request) {
 
     if (rawText.length < 10) {
       return NextResponse.json(
-        { ok: false, error: "请粘贴至少 10 个字符的对话记录或开发提示词" },
+        { ok: false, error: "请至少粘贴 10 个字的聊天记录或提示词" },
         { status: 400 },
       );
     }
 
     if (rawText.length > MAX_INPUT_CHARS) {
       return NextResponse.json(
-        { ok: false, error: `输入内容过长，请控制在 ${MAX_INPUT_CHARS} 字符以内` },
+        { ok: false, error: `内容太长啦，请控制在 ${MAX_INPUT_CHARS} 字以内` },
         { status: 413 },
       );
     }
@@ -47,10 +44,11 @@ export async function POST(request: Request) {
       mode: result.mode,
       recipe: result.recipe,
       warning: result.warning,
+      redactedCount: result.redactedCount,
     });
   } catch {
     return NextResponse.json(
-      { ok: false, error: "请求体格式不正确，请发送合法 JSON" },
+      { ok: false, error: "请求格式不对，请刷新页面后重试" },
       { status: 400 },
     );
   }

@@ -1,3 +1,4 @@
+import { TOOL_LIST } from "@/data/tools";
 import type {
   SceneCategory,
   ToolName,
@@ -8,14 +9,7 @@ import type {
 } from "@/types/work";
 
 export const VALID_TYPES: readonly WorkType[] = ["web", "miniprogram", "app", "extension"];
-export const VALID_TOOLS: readonly ToolName[] = [
-  "Cursor",
-  "Lovable",
-  "Bolt.new",
-  "Claude Code",
-  "v0",
-  "Expo",
-];
+export const VALID_TOOLS: readonly ToolName[] = TOOL_LIST;
 export const VALID_SCENES: readonly SceneCategory[] = [
   "效率工具",
   "创意小游戏",
@@ -55,7 +49,7 @@ export function slugifyTitle(title: string): string {
     hash = (hash * 31 + title.charCodeAt(i)) >>> 0;
   }
   const suffix = hash.toString(36).slice(0, 6) || "draft";
-  return ascii ? `${ascii}-${suffix}` : `vibe-${suffix}`;
+  return ascii ? `${ascii}-${suffix}` : `work-${suffix}`;
 }
 
 export function normalizeAuthorHandle(author: string, rawHandle?: string): string {
@@ -73,7 +67,7 @@ function validateOptionalUrl(
   if (!value || !value.trim()) return undefined;
   const trimmed = value.trim();
   if (!isSafeHttpUrl(trimmed)) {
-    errors.push(`${label} 必须是合法的 http:// 或 https:// 链接`);
+    errors.push(`${label} 需要以 http:// 或 https:// 开头`);
     return undefined;
   }
   return trimmed;
@@ -86,130 +80,135 @@ export function validateWorkSubmission(
 
   const title = (input.title || "").trim();
   if (title.length < 2 || title.length > 60) {
-    errors.push("作品标题需在 2~60 个字符之间");
+    errors.push("作品名称请在 2~60 个字之间");
   }
 
   const summary = (input.summary || "").trim();
   if (summary.length < 10 || summary.length > 240) {
-    errors.push("作品简介需在 10~240 个字符之间");
+    errors.push("一句话介绍请在 10~240 个字之间");
   }
 
   const type = input.type;
   if (!type || !VALID_TYPES.includes(type)) {
-    errors.push("请选择有效的作品形态");
+    errors.push("请选择作品形态");
   }
 
   const scene = input.scene;
   if (!scene || !VALID_SCENES.includes(scene)) {
-    errors.push("请选择有效的应用场景");
+    errors.push("请选择作品分类");
   }
 
   const tools = (input.tools || []).filter((t): t is ToolName =>
     VALID_TOOLS.includes(t),
   );
   if (tools.length === 0) {
-    errors.push("请至少选择一个 AI 编程工具");
+    errors.push("请至少选择一个用到的 AI 工具");
   }
 
-  const author = (input.author || "").trim() || "匿名造物者";
-  const model = (input.model || "").trim() || "Claude 3.7 Sonnet";
+  const author = (input.author || "").trim() || "匿名作者";
+  const model = (input.model || "").trim() || "DeepSeek";
   const duration = (input.duration || "").trim() || "30 分钟";
 
   const rawLinks = input.links || {};
   const links: WorkLinks = {
-    liveUrl: validateOptionalUrl(rawLinks.liveUrl, "在线体验链接", errors),
-    demoUrl: validateOptionalUrl(rawLinks.demoUrl, "Demo 演示链接", errors),
-    wxQrUrl: validateOptionalUrl(rawLinks.wxQrUrl, "小程序二维码链接", errors),
-    iosUrl: validateOptionalUrl(rawLinks.iosUrl, "iOS / TestFlight 链接", errors),
-    androidUrl: validateOptionalUrl(rawLinks.androidUrl, "Android 下载链接", errors),
+    liveUrl: validateOptionalUrl(rawLinks.liveUrl, "在线体验网址", errors),
+    demoUrl: validateOptionalUrl(rawLinks.demoUrl, "演示页面网址", errors),
+    wxQrUrl: validateOptionalUrl(rawLinks.wxQrUrl, "官方小程序码图片链接", errors),
+    iosUrl: validateOptionalUrl(rawLinks.iosUrl, "苹果端下载链接", errors),
+    androidUrl: validateOptionalUrl(rawLinks.androidUrl, "安卓端下载链接", errors),
     storeUrl: validateOptionalUrl(rawLinks.storeUrl, "插件商店链接", errors),
-    sourceUrl: validateOptionalUrl(rawLinks.sourceUrl, "源码仓库链接", errors),
+    sourceUrl: validateOptionalUrl(rawLinks.sourceUrl, "主页或开源链接", errors),
     isTestFlight: Boolean(rawLinks.isTestFlight),
   };
 
   if (rawLinks.wxCommand && rawLinks.wxCommand.trim()) {
     if (!isValidWxCommand(rawLinks.wxCommand)) {
-      errors.push("微信小程序口令需以 #小程序:// 开头且不含空格");
+      errors.push("微信口令需要以 #小程序:// 开头，且中间不能有空格");
     } else {
       links.wxCommand = rawLinks.wxCommand.trim();
     }
   }
 
   if (type === "web" && !links.liveUrl && !links.demoUrl) {
-    errors.push("Web 网页作品需提供在线体验链接或 Demo 链接");
+    errors.push("网页作品请填写一个能打开的体验网址");
   }
-  if (type === "miniprogram" && !links.wxCommand && !links.wxQrUrl) {
-    errors.push("微信小程序作品需提供微信口令或二维码链接");
+  if (type === "miniprogram" && !links.wxQrUrl && !links.wxCommand) {
+    errors.push("微信小程序请提供官方小程序码图片链接或微信口令");
   }
   if (type === "app" && !links.liveUrl && !links.demoUrl && !links.iosUrl && !links.androidUrl) {
-    errors.push("移动 App 作品需至少提供在线预览、iOS 或 Android 链接之一");
+    errors.push("手机 App 请至少填写在线试玩、苹果端或安卓端链接之一");
   }
-  if (type === "extension" && !links.storeUrl && !links.liveUrl && !links.sourceUrl) {
-    errors.push("浏览器插件需提供商店、体验或源码链接之一");
+  if (type === "extension" && !links.storeUrl && !links.demoUrl && !links.liveUrl) {
+    errors.push("浏览器小工具请填写商店地址或演示链接");
   }
 
   const promptSteps = (input.promptSteps || [])
     .map((s, idx) => ({
       step: idx + 1,
-      stage: (s.stage || "").trim() || `Step ${idx + 1} · 实战提示词`,
-      title: (s.title || "").trim() || `步骤 ${idx + 1}`,
+      stage: (s.stage || `第 ${idx + 1} 步`).trim(),
+      title: (s.title || `核心步骤 ${idx + 1}`).trim(),
       prompt: (s.prompt || "").trim(),
       tip: s.tip?.trim() || undefined,
     }))
     .filter((s) => s.prompt.length >= 6);
 
   if (promptSteps.length === 0) {
-    errors.push("请至少提供 1 条有效的分步 Prompt（不少于 6 个字符）");
+    errors.push("请至少保留 1 条完整的核心提示词（不少于 6 个字）");
   }
-
-  const ruleFiles = (input.ruleFiles || [])
-    .map((rf) => ({
-      filename: (rf.filename || "").trim() || ".cursorrules",
-      label: (rf.label || "").trim() || (rf.filename || ".cursorrules").trim(),
-      content: (rf.content || "").trim(),
-    }))
-    .filter((rf) => rf.content.length > 0);
 
   const highlights = (input.highlights || [])
     .map((h) => h.trim())
     .filter(Boolean)
     .slice(0, 6);
 
+  const ruleFiles = (input.ruleFiles || [])
+    .map((rf) => ({
+      filename: (rf.filename || ".cursorrules").trim(),
+      label: (rf.label || rf.filename || "规则文件").trim(),
+      content: (rf.content || "").trim(),
+    }))
+    .filter((rf) => rf.content.length > 0);
+
   if (errors.length > 0 || !type || !scene) {
     return { ok: false, errors };
   }
 
   const badgeMap: Record<WorkType, string> = {
-    web: "可在线玩",
-    miniprogram: "微信直达",
-    app: links.isTestFlight ? "TestFlight" : "分端体验",
+    web: "打开即玩",
+    miniprogram: "微信体验",
+    app: "手机体验",
     extension: "浏览器插件",
   };
 
-  const now = new Date().toISOString();
-  const slug = slugifyTitle(title);
-
   const work: WorkItem = {
     id: Date.now(),
-    slug,
+    slug: slugifyTitle(title),
     title,
     summary,
     type,
     scene,
-    tools: Array.from(new Set(tools)),
+    tools,
     model,
     duration,
-    turns: Math.max(1, Number(input.turns) || promptSteps.length * 3),
+    turns: Math.max(1, Math.min(200, Number(input.turns) || promptSteps.length * 3)),
     author,
     authorHandle: normalizeAuthorHandle(author, input.authorHandle),
-    likes: 1,
+    likes: 0,
     bookmarks: 0,
-    createdAt: now,
+    createdAt: new Date().toISOString(),
     badgeText: badgeMap[type],
     links,
     promptSteps,
     ruleFiles: ruleFiles.length > 0 ? ruleFiles : undefined,
-    highlights: highlights.length > 0 ? highlights : ["由创作者通过无界造物工坊提炼"],
+    highlights:
+      highlights.length > 0
+        ? highlights
+        : ["普通人照着步骤就能做出来", "支持改词生成你自己的版本"],
+    health: {
+      status: "unknown",
+      checkedAt: new Date().toISOString(),
+      note: "本地草稿，审核上架后自动巡检",
+    },
     isLocalDraft: true,
   };
 

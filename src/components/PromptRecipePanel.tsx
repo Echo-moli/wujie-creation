@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
 import {
   Check,
   ChevronDown,
@@ -10,12 +9,10 @@ import {
   Copy,
   Download,
   ExternalLink,
-  FileText,
-  RotateCcw,
   Sparkles,
-  Wrench,
+  Wand2,
 } from "lucide-react";
-import { TOOL_AFFILIATES } from "@/data/affiliates";
+import { TOOL_REGISTRY } from "@/data/tools";
 import { formatRecipeAsMarkdown } from "@/lib/repository";
 import { applyVariables, extractVariables } from "@/lib/utils";
 import type { WorkItem } from "@/types/work";
@@ -29,24 +26,19 @@ function HighlightedPrompt({
 }) {
   const parts = text.split(/(\{\{[^{}]+\}\})/g);
   return (
-    <p className="whitespace-pre-wrap text-xs leading-relaxed text-[var(--text)]/90">
+    <p className="whitespace-pre-wrap text-sm leading-relaxed text-[var(--text)]/90">
       {parts.map((part, idx) => {
         const match = part.match(/^\{\{([^{}]+)\}\}$/);
         if (!match) return <span key={idx}>{part}</span>;
         const key = match[1].trim();
-        const val = variables[key]?.trim();
+        const custom = variables[key]?.trim();
         return (
-          <span
+          <mark
             key={idx}
-            className="mx-0.5 inline-block rounded px-1.5 py-0.5 font-bold"
-            style={
-              val
-                ? { background: "rgba(184,241,53,0.2)", color: "var(--accent)" }
-                : { background: "rgba(255,107,74,0.16)", color: "#ffb19e" }
-            }
+            className="mx-0.5 rounded bg-[var(--accent)]/20 px-1.5 py-0.5 font-semibold text-[var(--accent)]"
           >
-            {val || part}
-          </span>
+            {custom || key}
+          </mark>
         );
       })}
     </p>
@@ -57,58 +49,59 @@ export function PromptRecipePanel({ work }: { work: WorkItem }) {
   const [openSteps, setOpenSteps] = useState<Set<number>>(
     () => new Set(work.promptSteps.map((s) => s.step)),
   );
-  const [varValues, setVarValues] = useState<Record<string, string>>({});
   const [copiedStep, setCopiedStep] = useState<number | null>(null);
   const [copiedAll, setCopiedAll] = useState(false);
   const [activeRuleIdx, setActiveRuleIdx] = useState(0);
   const [copiedRule, setCopiedRule] = useState(false);
 
-  const variables = useMemo(
+  const detectedVars = useMemo(
     () => extractVariables(work.promptSteps.map((s) => s.prompt)),
     [work.promptSteps],
   );
+  const [varValues, setVarValues] = useState<Record<string, string>>({});
 
-  const ruleFiles = work.ruleFiles ?? [];
-  const currentRule = ruleFiles[activeRuleIdx];
-  const creatorSlug = work.authorHandle ? work.authorHandle.replace(/^@/, "") : null;
-
-  function toggleStep(stepNum: number) {
+  function toggleStep(step: number) {
     setOpenSteps((prev) => {
       const next = new Set(prev);
-      if (next.has(stepNum)) next.delete(stepNum);
-      else next.add(stepNum);
+      if (next.has(step)) next.delete(step);
+      else next.add(step);
       return next;
     });
   }
 
-  async function copyStep(stepNum: number, rawPrompt: string) {
-    const filled = applyVariables(rawPrompt, varValues);
+  async function copyStep(step: number, rawPrompt: string) {
+    const resolved = applyVariables(rawPrompt, varValues);
     try {
-      await navigator.clipboard.writeText(filled);
-      setCopiedStep(stepNum);
+      await navigator.clipboard.writeText(resolved);
+      setCopiedStep(step);
       setTimeout(() => setCopiedStep(null), 2000);
     } catch {}
   }
 
-  async function copyFullMarkdown() {
-    const md = formatRecipeAsMarkdown(work, varValues);
+  async function copyAllSteps() {
+    const combined = work.promptSteps
+      .map((s) => `【${s.stage}：${s.title}】\n${applyVariables(s.prompt, varValues)}`)
+      .join("\n\n");
     try {
-      await navigator.clipboard.writeText(md);
+      await navigator.clipboard.writeText(combined);
       setCopiedAll(true);
-      setTimeout(() => setCopiedAll(false), 2200);
+      setTimeout(() => setCopiedAll(false), 2500);
     } catch {}
   }
 
-  function downloadFullMarkdown() {
+  function downloadMarkdownRecipe() {
     const md = formatRecipeAsMarkdown(work, varValues);
     const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `${work.slug}-recipe.md`;
+    a.download = `${work.slug}-步骤配方.md`;
     a.click();
     URL.revokeObjectURL(url);
   }
+
+  const ruleFiles = work.ruleFiles ?? [];
+  const currentRule = ruleFiles[activeRuleIdx];
 
   async function copyRule() {
     if (!currentRule) return;
@@ -131,42 +124,24 @@ export function PromptRecipePanel({ work }: { work: WorkItem }) {
   }
 
   return (
-    <aside className="space-y-4">
+    <aside className="flex flex-col gap-4">
       <div className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4">
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <div>
-            <h1 className="text-lg font-black tracking-tight">{work.title}</h1>
-            <p className="mt-1 text-xs leading-relaxed text-[var(--dim)]">{work.summary}</p>
-          </div>
-          {work.isLocalDraft ? (
-            <span className="rounded-full border border-[var(--accent)]/40 bg-[var(--accent)]/10 px-2.5 py-0.5 text-[11px] font-bold text-[var(--accent)]">
-              本地草稿预览
-            </span>
-          ) : null}
-        </div>
+        <h1 className="text-xl font-black tracking-tight">{work.title}</h1>
+        <p className="mt-1 text-sm text-[var(--dim)]">{work.summary}</p>
 
-        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[var(--dim)]">
-          <span>
-            作者：
-            {creatorSlug && !work.isLocalDraft ? (
-              <Link href={`/creator/${creatorSlug}`} className="font-bold text-[var(--accent)] hover:underline">
-                {work.author}
-              </Link>
-            ) : (
-              <strong className="text-[var(--text)]">{work.author}</strong>
-            )}
-          </span>
-          <span>·</span>
-          <span>模型：{work.model}</span>
-          <span>·</span>
-          <span>
-            耗时 {work.duration} / {work.turns} 轮
-          </span>
-        </div>
-
-        <div className="mt-3 flex flex-wrap gap-1.5">
+        <div className="mt-3.5 flex flex-wrap items-center gap-2">
           {work.tools.map((tool) => {
-            const info = TOOL_AFFILIATES[tool];
+            const info = TOOL_REGISTRY[tool];
+            if (!info?.url) {
+              return (
+                <span
+                  key={tool}
+                  className="inline-flex items-center rounded-full border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-1 text-xs font-bold text-[var(--text)]"
+                >
+                  {tool}
+                </span>
+              );
+            }
             return (
               <a
                 key={tool}
@@ -174,83 +149,66 @@ export function PromptRecipePanel({ work }: { work: WorkItem }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 title={info.tagline}
-                className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 text-[11px] font-bold text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                className="inline-flex items-center gap-1 rounded-full border border-[var(--accent)]/40 bg-[var(--accent)]/10 px-3 py-1 text-xs font-bold text-[var(--accent)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--accent-ink)]"
               >
-                <Wrench className="h-3 w-3 text-[var(--accent)]" aria-hidden />
-                {tool}
-                <ExternalLink className="h-2.5 w-2.5 opacity-60" aria-hidden />
+                同款工具：{tool}
+                <ExternalLink className="h-3 w-3" aria-hidden />
               </a>
             );
           })}
+          <span className="rounded-full bg-[var(--surface-alt)] px-2.5 py-1 text-xs font-medium text-[var(--dim)]">
+            模型：{work.model}
+          </span>
+          <span className="rounded-full bg-[var(--surface-alt)] px-2.5 py-1 text-xs font-medium text-[var(--dim)]">
+            耗时 {work.duration} · 约 {work.turns} 轮对话
+          </span>
         </div>
 
-        {work.highlights.length > 0 ? (
-          <ul className="mt-3 space-y-1 border-t border-[var(--border)]/70 pt-3 text-xs text-[var(--dim)]">
-            {work.highlights.map((h) => (
-              <li key={h} className="flex items-start gap-1.5">
-                <Sparkles className="mt-0.5 h-3 w-3 shrink-0 text-[var(--accent)]" aria-hidden />
-                <span>{h}</span>
-              </li>
-            ))}
-          </ul>
-        ) : null}
+        <ul className="mt-3.5 space-y-1.5 border-t border-[var(--border)]/70 pt-3 text-xs text-[var(--dim)]">
+          {work.highlights.map((item, i) => (
+            <li key={i} className="flex items-start gap-2">
+              <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent)]" aria-hidden />
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
 
-        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[var(--border)]/70 pt-3">
+        <div className="mt-3.5 flex flex-wrap gap-2 border-t border-[var(--border)]/70 pt-3">
           <button
             type="button"
-            onClick={copyFullMarkdown}
-            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[var(--accent)] px-3.5 py-2 text-xs font-extrabold text-[var(--accent-ink)]"
+            onClick={copyAllSteps}
+            className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent)] px-3.5 py-1.5 text-xs font-extrabold text-[var(--accent-ink)]"
           >
-            {copiedAll ? <Check className="h-3.5 w-3.5" /> : <FileText className="h-3.5 w-3.5" />}
-            {copiedAll ? "已复制完整 Markdown 配方" : "一键复制完整配方"}
+            {copiedAll ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+            {copiedAll ? "已复制全部步骤" : "一键复制全部步骤"}
           </button>
-
           <button
             type="button"
-            onClick={downloadFullMarkdown}
-            className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs font-bold text-[var(--text)] hover:border-[var(--accent)]"
+            onClick={downloadMarkdownRecipe}
+            className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-alt)] px-3.5 py-1.5 text-xs font-bold text-[var(--text)] hover:bg-[var(--border)]"
           >
             <Download className="h-3.5 w-3.5" />
-            导出 .md
+            保存文字版教程
           </button>
         </div>
       </div>
 
-      {variables.length > 0 ? (
-        <div className="rounded-[var(--radius)] border border-[var(--accent)]/30 bg-[var(--surface)] p-4">
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <h2 className="text-xs font-extrabold text-[var(--accent)]">
-                🎛️ 填空式变量替换（自动同步到下方全部步骤）
-              </h2>
-              <p className="mt-0.5 text-[11px] text-[var(--dim)]">
-                把 {"{{变量}}"} 改成你的主题，复制即可直接喂给 AI 复刻
-              </p>
-            </div>
-            {Object.values(varValues).some((v) => v.trim()) ? (
-              <button
-                type="button"
-                onClick={() => setVarValues({})}
-                className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 text-[11px] font-bold text-[var(--dim)] hover:text-[var(--text)]"
-              >
-                <RotateCcw className="h-3 w-3" />
-                清空
-              </button>
-            ) : null}
+      {detectedVars.length > 0 ? (
+        <div className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4">
+          <div className="flex items-center gap-1.5 text-xs font-extrabold text-[var(--accent)]">
+            <Wand2 className="h-3.5 w-3.5" aria-hidden />
+            改几个词，变成你自己的版本（改完直接复制下面步骤）
           </div>
-
-          <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-            {variables.map((v) => (
-              <label key={v} className="space-y-1 text-[11px]">
-                <span className="font-bold text-[var(--dim)]">{`{{${v}}}`}</span>
+          <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {detectedVars.map((v) => (
+              <label key={v} className="block">
+                <span className="text-[11px] font-medium text-[var(--dim)]">把「{v}」换成：</span>
                 <input
                   type="text"
                   value={varValues[v] ?? ""}
-                  onChange={(e) =>
-                    setVarValues((prev) => ({ ...prev, [v]: e.target.value }))
-                  }
-                  placeholder={`替换为自定义「${v}」`}
-                  className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-xs text-[var(--text)] placeholder:text-[var(--dim)]/70 focus:border-[var(--accent)] focus:outline-none"
+                  onChange={(e) => setVarValues((prev) => ({ ...prev, [v]: e.target.value }))}
+                  placeholder={v}
+                  className="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-xs text-[var(--text)] placeholder:text-[var(--dim)]/60 focus:border-[var(--accent)] focus:outline-none"
                 />
               </label>
             ))}
@@ -263,16 +221,9 @@ export function PromptRecipePanel({ work }: { work: WorkItem }) {
           const isOpen = openSteps.has(step.step);
           const isCopied = copiedStep === step.step;
           return (
-            <div
-              key={step.step}
-              className="overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)]"
-            >
+            <div key={step.step} className="overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)]">
               <div className="flex items-center justify-between gap-2 px-4 py-3">
-                <button
-                  type="button"
-                  onClick={() => toggleStep(step.step)}
-                  className="flex flex-1 items-center gap-2 text-left"
-                >
+                <button type="button" onClick={() => toggleStep(step.step)} className="flex flex-1 items-center gap-2 text-left">
                   <span className="rounded bg-[var(--surface-alt)] px-2 py-0.5 text-[11px] font-bold text-[var(--accent)]">
                     {step.stage}
                   </span>
@@ -308,7 +259,7 @@ export function PromptRecipePanel({ work }: { work: WorkItem }) {
                   <HighlightedPrompt text={step.prompt} variables={varValues} />
                   {step.tip ? (
                     <p className="mt-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-alt)]/60 px-3 py-2 text-xs text-[var(--dim)]">
-                      💡 避坑提示：{step.tip}
+                      💡 避坑小贴士：{step.tip}
                     </p>
                   ) : null}
                 </div>
@@ -323,7 +274,7 @@ export function PromptRecipePanel({ work }: { work: WorkItem }) {
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] px-4 py-2.5">
             <div className="flex items-center gap-2">
               <Code2 className="h-4 w-4 text-[var(--accent)]" aria-hidden />
-              <span className="text-xs font-extrabold">全局规则文件</span>
+              <span className="text-xs font-extrabold">给 AI 的长期要求（规则文件）</span>
               <div className="flex gap-1">
                 {ruleFiles.map((rf, idx) => (
                   <button
@@ -349,11 +300,7 @@ export function PromptRecipePanel({ work }: { work: WorkItem }) {
                 onClick={copyRule}
                 className="inline-flex items-center gap-1 rounded-full bg-[var(--surface-alt)] px-2.5 py-1 text-xs font-bold text-[var(--text)] hover:bg-[var(--border)]"
               >
-                {copiedRule ? (
-                  <Check className="h-3 w-3 text-[var(--accent)]" />
-                ) : (
-                  <Copy className="h-3 w-3" />
-                )}
+                {copiedRule ? <Check className="h-3 w-3 text-[var(--accent)]" /> : <Copy className="h-3 w-3" />}
                 {copiedRule ? "已复制" : "复制"}
               </button>
               <button

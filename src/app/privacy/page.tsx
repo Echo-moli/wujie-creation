@@ -1,0 +1,46 @@
+import Link from "next/link";
+import { ChevronLeft } from "lucide-react";
+
+export const metadata = {
+  title: "隐私政策 — 无界造物 WUJIE",
+};
+
+export default function PrivacyPage() {
+  return (
+    <main className="mx-auto max-w-3xl px-4 py-10 text-[var(--text)]">
+      <Link
+        href="/"
+        className="inline-flex items-center gap-1 rounded-full bg-[var(--surface-alt)] px-3.5 py-1.5 text-xs font-bold text-[var(--text)] hover:bg-[var(--border)]"
+      >
+        <ChevronLeft className="h-3.5 w-3.5" aria-hidden />
+        返回首页
+      </Link>
+
+      <h1 className="mt-6 text-2xl font-black">隐私保护说明</h1>
+      <p className="mt-2 text-xs text-[var(--dim)]">最后更新：2026 年 12 月</p>
+
+      <div className="mt-6 space-y-5 text-sm leading-relaxed text-[var(--text)]/90">
+        <section>
+          <h2 className="text-base font-extrabold text-[var(--accent)]">1. 聊天记录自动脱敏与不落盘原则</h2>
+          <p className="mt-1.5 text-[var(--dim)]">
+            您在「投稿工坊」粘贴的 AI 对话记录仅用于当次整理步骤卡片。系统会在调用大模型前自动识别并替换常见密钥（如 sk- 开头密钥、Token）、手机号、邮箱与内网 IP；整理完成后服务器不保存您的原始聊天记录。
+          </p>
+        </section>
+
+        <section>
+          <h2 className="text-base font-extrabold text-[var(--accent)]">2. 浏览器本地存储（LocalStorage）</h2>
+          <p className="mt-1.5 text-[var(--dim)]">
+            当前阶段，您的点赞、收藏与未提交审核的个人草稿均仅保存在您当前设备的浏览器本地，不会上传至第三方服务器。清空浏览器缓存后这些本地记录将被清除。
+          </p>
+        </section>
+
+        <section>
+          <h2 className="text-base font-extrabold text-[var(--accent)]">3. 第三方外链提示</h2>
+          <p className="mt-1.5 text-[var(--dim)]">
+            当您点击体验第三方作品或跳转至外部工具官网时，将适用对应第三方平台的隐私政策，请注意保护个人账号安全。
+          </p>
+        </section>
+      </div>
+    </main>
+  );
+}
