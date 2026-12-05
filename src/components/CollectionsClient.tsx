@@ -34,34 +34,32 @@ export function CollectionsClient({ works }: { works: WorkItem[] }) {
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-[var(--text)]">我的收藏与草稿</h1>
             <p className="mt-1 text-sm text-[var(--dim)]">
-              当前保存在这台设备的浏览器里，方便你随时继续编辑或查看。
+              数据保存于当前设备浏览器本地存储中，便于随时查阅与继续编辑。
             </p>
           </div>
 
           <Link
             href="/submit"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-[var(--accent-ink)] transition-colors hover:bg-[var(--accent-hover)]"
+            className="hover-shadow-brand inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-[var(--accent-ink)] transition-all hover:bg-[var(--accent-hover)]"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden />
-            新建投稿草稿
+            新建作品草稿
           </Link>
         </div>
 
         {/* Local Drafts Section */}
-        <section className="mt-7 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-5 shadow-card sm:p-6">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-sm font-bold text-[var(--text)]">
-              <FileEdit className="h-4 w-4 text-[var(--dim)]" aria-hidden />
-              <span>本地投稿草稿</span>
-              <span className="rounded-md bg-[var(--surface-alt)] px-2 py-0.5 text-xs font-semibold text-[var(--dim)]">
-                {drafts.length}
-              </span>
-            </div>
+        <section className="shadow-card mt-7 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
+          <div className="flex items-center gap-2 text-sm font-bold text-[var(--text)]">
+            <FileEdit className="h-4 w-4 text-[var(--dim)]" aria-hidden />
+            <span>本地草稿</span>
+            <span className="rounded-md bg-[var(--surface-alt)] px-2 py-0.5 text-xs font-semibold text-[var(--dim)]">
+              {drafts.length}
+            </span>
           </div>
 
           {drafts.length === 0 ? (
             <div className="mt-4 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--surface-subtle)] p-8 text-center text-sm text-[var(--dim)]">
-              还没有保存过草稿。去「投稿作品」粘贴你和 AI 的聊天记录试试吧！
+              暂无本地草稿。前往「提交作品」导入对话记录即可生成草稿。
             </div>
           ) : (
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -91,12 +89,12 @@ export function CollectionsClient({ works }: { works: WorkItem[] }) {
                   </div>
 
                   <div className="mt-4 flex items-center justify-between border-t border-[var(--border)] pt-3 text-xs">
-                    <span className="text-[var(--dim)]">{draft.promptSteps.length} 步配方</span>
+                    <span className="text-[var(--dim)]">{draft.promptSteps.length} 个步骤</span>
                     <Link
                       href={`/preview/draft?slug=${encodeURIComponent(draft.slug)}`}
-                      className="font-semibold text-[var(--text)] hover:underline"
+                      className="font-semibold text-[var(--brand)] hover:underline"
                     >
-                      预览效果 →
+                      查看预览 →
                     </Link>
                   </div>
                 </div>
@@ -106,10 +104,10 @@ export function CollectionsClient({ works }: { works: WorkItem[] }) {
         </section>
 
         {/* Bookmarked Works Section */}
-        <section className="mt-6 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-5 shadow-card sm:p-6">
+        <section className="shadow-card mt-6 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
           <div className="flex items-center gap-2 text-sm font-bold text-[var(--text)]">
             <Bookmark className="h-4 w-4 text-[var(--dim)]" aria-hidden />
-            <span>我收藏的配方</span>
+            <span>已收藏作品</span>
             <span className="rounded-md bg-[var(--surface-alt)] px-2 py-0.5 text-xs font-semibold text-[var(--dim)]">
               {bookmarkedWorks.length}
             </span>
@@ -117,7 +115,7 @@ export function CollectionsClient({ works }: { works: WorkItem[] }) {
 
           {bookmarkedWorks.length === 0 ? (
             <div className="mt-4 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--surface-subtle)] p-8 text-center text-sm text-[var(--dim)]">
-              还没有收藏作品。看到想照着做的作品时，点一下「收藏」就会出现在这里。
+              暂无收藏作品。在作品广场或详情页点击「收藏」后，相关配方将集中保存在此处。
             </div>
           ) : (
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">

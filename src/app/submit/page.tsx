@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { SubmitStudioClient } from "@/components/SubmitStudioClient";
 
 export const metadata: Metadata = {
-  title: "投稿工坊 & AI 提炼配方 — 无界造物 WUJIE",
+  title: "提交作品 — 无界造物 WUJIE",
   description:
-    "粘贴原始 Cursor / Claude / Lovable 对话记录，一键提炼结构化 Prompt 配方，实时预览并提交入库。",
+    "导入 AI 开发对话记录，自动脱敏并整理结构化提示词复现步骤，预览后提交收录。",
 };
 
 export default function SubmitPage() {

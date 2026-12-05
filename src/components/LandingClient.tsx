@@ -51,39 +51,39 @@ interface LandingProps {
 }
 
 const DEMO_STACKS = [
-  { agent: "Trae", model: "DeepSeek-V4-Pro", tag: "国产直连" },
-  { agent: "Cursor / Grok Build", model: "Kimi-K3", tag: "前端丝滑" },
-  { agent: "Antigravity", model: "Gemini 4 Neon", tag: "多模态强" },
-  { agent: "Claude Code", model: "Claude Opus 5.5", tag: "长程工程" },
+  { agent: "Trae", model: "DeepSeek-V4-Pro", tag: "国内直连" },
+  { agent: "Cursor / Grok Build", model: "Kimi-K3", tag: "前端能力" },
+  { agent: "Antigravity", model: "Gemini 4 Neon", tag: "原生多模态" },
+  { agent: "Claude Code", model: "Claude Opus 5.5", tag: "工程能力" },
 ] as const;
 
 const DEMO_PRESETS = [
   {
     key: "countdown",
-    label: "考研倒数日",
-    theme: "考研倒数日",
+    label: "日程倒计时",
+    theme: "日程倒计时",
     metric: 128,
     unit: "天",
-    sub: "距离目标日 · 每日自动刷新",
-    actionLabel: "切换卡片色调",
+    sub: "距离目标节点 · 自动按日更新",
+    actionLabel: "切换主题色",
   },
   {
     key: "water",
-    label: "每日喝水打卡",
-    theme: "每日喝水打卡",
+    label: "饮水记录",
+    theme: "饮水记录",
     metric: 5,
     unit: "/ 8 杯",
-    sub: "点满 8 杯触发今日达标庆祝",
-    actionLabel: "+1 喝一杯水",
+    sub: "数据保存于本地浏览器",
+    actionLabel: "+1 记录",
   },
   {
     key: "payday",
-    label: "发工资倒计时",
-    theme: "发工资倒计时",
+    label: "发薪倒计时",
+    theme: "发薪倒计时",
     metric: 6,
     unit: "天",
-    sub: "本月进度 80% · 手机桌面适配",
-    actionLabel: "切换卡片色调",
+    sub: "月度进度 80% · 适配移动端",
+    actionLabel: "切换主题色",
   },
 ] as const;
 
@@ -92,22 +92,22 @@ const STEP_ITEMS = [
     id: 0,
     step: "01",
     icon: PlayCircle,
-    title: "点开直接试玩",
-    desc: "网页支持电脑与手机视图一键平滑形变，小程序直给官方码与口令，零环境门槛。",
+    title: "在线体验作品",
+    desc: "网页应用支持桌面与移动端视图切换，小程序提供官方入口与口令，无需配置本地环境。",
   },
   {
     id: 1,
     step: "02",
     icon: Wand2,
-    title: "改几个词抄回家",
-    desc: "把配方里高亮的关键词替换成你的想法，一键复制提示词或下载文字教程。",
+    title: "替换参数复现",
+    desc: "自定义提示词中的变量参数，一键复制完整步骤或导出 Markdown 文档。",
   },
   {
     id: 2,
     step: "03",
     icon: Upload,
-    title: "30 秒脱敏投稿",
-    desc: "贴入聊天记录，系统自动隐去密钥、手机号与邮箱，整理成漂亮的作品页。",
+    title: "自动脱敏提交",
+    desc: "粘贴对话记录，系统在整理前自动过滤密钥、手机号与邮箱，快速生成结构化展示页。",
   },
 ] as const;
 
@@ -115,13 +115,12 @@ const FORM_FACTORS = [
   { icon: Globe, label: "网页" },
   { icon: QrCode, label: "小程序" },
   { icon: Smartphone, label: "App" },
-  { icon: Puzzle, label: "插件" },
-  { icon: Monitor, label: "桌面" },
+  { icon: Puzzle, label: "扩展" },
+  { icon: Monitor, label: "桌面端" },
 ] as const;
 
 const SCRAMBLE_CHARS = "01#@*$%&!?XZ94";
 
-/** Smooth 0.8s ease-out count-up number on mount */
 function CountUp({
   target,
   duration = 800,
@@ -164,7 +163,6 @@ function CountUp({
   );
 }
 
-/** Mechanical odometer / Number Flow rolling digit display */
 function RollingNumber({ value }: { value: number }) {
   const digits = String(Math.max(0, value)).split("");
   return (
@@ -193,7 +191,6 @@ function RollingNumber({ value }: { value: number }) {
   );
 }
 
-/** Lightweight localized Canvas Confetti inside the preview card */
 function MiniConfetti({ burstKey }: { burstKey: number }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -211,15 +208,15 @@ function MiniConfetti({ burstKey }: { burstKey: number }) {
     ctx.scale(dpr, dpr);
 
     const colors = ["#4f46e5", "#06b6d4", "#38bdf8", "#10b981", "#f59e0b", "#fb7185"];
-    const particles = Array.from({ length: 38 }, () => {
+    const particles = Array.from({ length: 34 }, () => {
       const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.45;
-      const speed = 3.2 + Math.random() * 4.6;
+      const speed = 3.2 + Math.random() * 4.4;
       return {
         x: rect.width * (0.25 + Math.random() * 0.5),
         y: rect.height * 0.58,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed - 1.2,
-        size: 4 + Math.random() * 3.5,
+        size: 4 + Math.random() * 3,
         rot: Math.random() * Math.PI * 2,
         vrot: (Math.random() - 0.5) * 0.25,
         color: colors[Math.floor(Math.random() * colors.length)],
@@ -268,7 +265,6 @@ function MiniConfetti({ burstKey }: { burstKey: number }) {
   );
 }
 
-/** Theme-aware 1px spotlight glowing border + soft inner light card */
 function SpotlightCard({
   children,
   className = "",
@@ -337,7 +333,7 @@ export function LandingClient({
 
   const [stackIdx, setStackIdx] = useState(0);
   const [presetKey, setPresetKey] = useState<(typeof DEMO_PRESETS)[number]["key"]>("water");
-  const [customTheme, setCustomTheme] = useState("每日喝水打卡");
+  const [customTheme, setCustomTheme] = useState("饮水记录");
   const [isCompiling, setIsCompiling] = useState(false);
   const [simCups, setSimCups] = useState(5);
   const [confettiBurst, setConfettiBurst] = useState(0);
@@ -391,7 +387,7 @@ export function LandingClient({
     if (compileTimerRef.current) clearTimeout(compileTimerRef.current);
     compileTimerRef.current = setTimeout(() => {
       setIsCompiling(false);
-    }, 560);
+    }, 520);
   }
 
   function handleSwitchStack(idx: number) {
@@ -470,7 +466,7 @@ export function LandingClient({
   ];
   const palette = ACCENT_PALETTES[simAccentIdx % ACCENT_PALETTES.length];
 
-  const resolvedDemoPrompt = `用 ${currentStack.agent} + ${currentStack.model} 做一个「${displayTheme}」轻量网页，简洁卡片风，数据存在浏览器里，手机和电脑打开都要排版精致。`;
+  const resolvedDemoPrompt = `使用 ${currentStack.agent} 搭配 ${currentStack.model} 构建「${displayTheme}」网页应用：采用简洁卡片布局，支持浏览器本地持久化存储，并适配桌面端与移动端视图。`;
 
   async function handleCopyDemoPrompt() {
     try {
@@ -500,7 +496,7 @@ export function LandingClient({
 
   return (
     <div className="flex min-h-screen flex-col bg-[var(--bg)] text-[var(--text)]">
-      {/* Top Sticky Frosted Glass Header + Theme Switcher + Reading Progress Bar */}
+      {/* Top Sticky Frosted Glass Header */}
       <header
         className={`sticky top-0 z-40 border-b border-[var(--border)] backdrop-blur-xl transition-all duration-300 ${
           isScrolled ? "shadow-card" : ""
@@ -521,13 +517,13 @@ export function LandingClient({
               href="/submit"
               className="rounded-lg px-3 py-1.5 text-sm font-medium text-[var(--dim)] transition-colors hover:bg-[var(--surface-alt)] hover:text-[var(--text)]"
             >
-              投稿工坊
+              提交作品
             </Link>
             <Link
               href="/collections"
               className="rounded-lg px-3 py-1.5 text-sm font-medium text-[var(--dim)] transition-colors hover:bg-[var(--surface-alt)] hover:text-[var(--text)]"
             >
-              我的收藏与草稿
+              我的收藏
             </Link>
           </nav>
 
@@ -538,7 +534,7 @@ export function LandingClient({
               className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-alt)] hover:text-[var(--text)] md:hidden"
             >
               <Bookmark className="h-3.5 w-3.5 text-[var(--dim)]" aria-hidden />
-              我的
+              收藏
             </Link>
             <Link
               href="/explore"
@@ -557,7 +553,6 @@ export function LandingClient({
           </div>
         </div>
 
-        {/* Hairline reading progress bar */}
         <div className="h-[2px] w-full bg-transparent" aria-hidden>
           <div
             className="h-full bg-gradient-to-r from-[#4F46E5] via-[#06B6D4] to-[#38BDF8] transition-[width] duration-150 ease-out"
@@ -567,10 +562,9 @@ export function LandingClient({
       </header>
 
       <main className="flex-1">
-        {/* HERO SECTION — Crisp #F5F7FA / #09090B Canvas + Elevated Floating AI Magic Box */}
+        {/* HERO SECTION */}
         <section className="relative overflow-hidden border-b border-[var(--border)] bg-[var(--bg)]">
           <div className="bg-tech-grid pointer-events-none absolute inset-0" aria-hidden />
-          {/* Ambient soft cyan-indigo orbs */}
           <div
             className="animate-aurora pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-[#4F46E5]/10 blur-3xl dark:bg-[#38BDF8]/14"
             aria-hidden
@@ -588,22 +582,21 @@ export function LandingClient({
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
                 </span>
-                <span>无界造物 WUJIE · 2026 AI 作品体验与复现平台</span>
+                <span>无界造物 WUJIE · AI 应用体验与复现平台</span>
               </div>
 
               <h1 className="mt-5 text-3xl font-bold tracking-tight text-[var(--text)] sm:text-4xl lg:text-[46px] lg:leading-[1.16]">
-                试玩普通人用 AI 做的
+                在线体验真实 AI 作品，
                 <br />
-                <span className="text-tech-gradient">真实有趣作品</span>，
-                <br />
-                顺手把做法抄回家
+                一键复用
+                <span className="text-tech-gradient">完整提示词配方</span>
               </h1>
 
               <p className="mt-4 max-w-xl text-sm leading-relaxed text-[var(--dim)] sm:text-base">
-                不需要懂代码，也不用折腾复杂配置。直接体验网页、微信小程序与手机 App，按{" "}
+                收录可运行的网页应用、微信小程序、移动端 App 及桌面工具。支持按{" "}
                 <strong className="font-semibold text-[var(--text)]">Agent 工具</strong> 与{" "}
-                <strong className="font-semibold text-[var(--text)]">2026 最新大模型</strong>{" "}
-                平级检索，改几个词就能复现出你的专属版本。
+                <strong className="font-semibold text-[var(--text)]">大模型版本</strong>{" "}
+                交叉检索，自定义参数即可快速复现。
               </p>
 
               <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -627,36 +620,35 @@ export function LandingClient({
                   className="shadow-card hover-shadow-card inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-5 py-3 text-sm font-semibold text-[var(--text)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--border-strong)]"
                 >
                   <Plus className="h-4 w-4" aria-hidden />
-                  投稿我的作品
+                  提交作品
                 </Link>
               </div>
 
-              {/* Count-up Catalog Metrics */}
+              {/* Catalog Metrics */}
               <div className="mt-8 grid max-w-md grid-cols-3 gap-3">
                 <div className="shadow-card hover-shadow-card rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 transition-all hover:-translate-y-0.5">
                   <div className="text-lg font-bold tracking-tight text-[var(--text)] tabular-nums">
                     <CountUp target={agentCount} suffix="+" />
                   </div>
-                  <div className="text-[11px] text-[var(--dim)]">主流 Agent 工具</div>
+                  <div className="text-[11px] text-[var(--dim)]">支持的 Agent 工具</div>
                 </div>
                 <div className="shadow-card hover-shadow-card rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 transition-all hover:-translate-y-0.5">
                   <div className="text-lg font-bold tracking-tight text-[var(--text)] tabular-nums">
                     <CountUp target={modelCount} suffix="+" />
                   </div>
-                  <div className="text-[11px] text-[var(--dim)]">2026 国产+海外模型</div>
+                  <div className="text-[11px] text-[var(--dim)]">收录的大模型版本</div>
                 </div>
                 <div className="shadow-card hover-shadow-card rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 transition-all hover:-translate-y-0.5">
                   <div className="text-lg font-bold tracking-tight text-[var(--text)] tabular-nums">
-                    <CountUp target={workTypeCount} suffix=" 种" />
+                    <CountUp target={workTypeCount} suffix=" 类" />
                   </div>
-                  <div className="text-[11px] text-[var(--dim)]">多端作品形态</div>
+                  <div className="text-[11px] text-[var(--dim)]">应用运行形态</div>
                 </div>
               </div>
             </div>
 
-            {/* Hero Right — "AI 造物魔法盒" with 10% Cyan-Indigo Ambient Glass Halo */}
+            {/* Hero Right — Live Interactive Recipe Preview */}
             <div className="animate-fade-up relative" style={{ animationDelay: "90ms" }}>
-              {/* Dedicated 10% cyan-indigo diffused ambient glow behind demo box */}
               <div
                 className="pointer-events-none absolute -inset-6 rounded-3xl bg-gradient-to-tr from-[#4F46E5]/12 via-[#06B6D4]/10 to-[#38BDF8]/12 blur-2xl dark:from-[#38BDF8]/16 dark:via-[#4F46E5]/14 dark:to-[#06B6D4]/12"
                 aria-hidden
@@ -688,13 +680,13 @@ export function LandingClient({
                         }`}
                         aria-hidden
                       />
-                      <span>{isCompiling ? "AI 魔法盒 · 正在实时编译…" : "互动演示 · AI 造物魔法盒"}</span>
+                      <span>{isCompiling ? "正在更新预览…" : "配方变量实时预览"}</span>
                     </div>
                     <Link
                       href={`/explore?agent=${encodeURIComponent(currentStack.agent)}&model=${encodeURIComponent(currentStack.model)}`}
                       className="text-[11px] font-semibold text-[var(--dim)] transition-colors hover:text-[var(--text)]"
                     >
-                      搜同款 →
+                      查看相关作品 →
                     </Link>
                   </div>
 
@@ -702,7 +694,7 @@ export function LandingClient({
                     {/* Stack Switcher */}
                     <div>
                       <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--dim)]">
-                        <span>1. 切换 Agent × 具体模型组合</span>
+                        <span>1. 选择开发工具与模型</span>
                         <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-700 dark:bg-sky-500/15 dark:text-sky-300">
                           {currentStack.tag}
                         </span>
@@ -735,11 +727,11 @@ export function LandingClient({
                       </div>
                     </div>
 
-                    {/* Interactive Variable Customizer */}
+                    {/* Variable Customizer */}
                     <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-3.5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
-                          2. 替换关键词{" "}
+                          2. 自定义参数{" "}
                           <code className="rounded bg-amber-100 px-1 py-0.5 font-mono text-amber-900 dark:bg-amber-400/20 dark:text-amber-300">
                             {"{{主题}}"}
                           </code>
@@ -767,23 +759,23 @@ export function LandingClient({
                         value={customTheme}
                         onChange={(e) => handleCustomThemeChange(e.target.value)}
                         maxLength={24}
-                        aria-label="自定义演示主题"
-                        placeholder="输入你想做的小工具名称…"
+                        aria-label="自定义主题参数"
+                        placeholder="输入自定义应用名称…"
                         className="mt-2.5 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--text)] placeholder:text-[var(--dim)] transition-colors focus:border-[var(--brand)] focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/15 dark:focus:ring-[#38BDF8]/20"
                       />
 
                       <div className="mt-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">
-                        用 <span className="font-semibold text-[var(--text)]">{currentStack.agent}</span>{" "}
-                        + <span className="font-semibold text-[var(--text)]">{currentStack.model}</span>{" "}
-                        做一个「
+                        使用 <span className="font-semibold text-[var(--text)]">{currentStack.agent}</span>{" "}
+                        搭配 <span className="font-semibold text-[var(--text)]">{currentStack.model}</span>{" "}
+                        构建「
                         <mark className="rounded bg-amber-100 px-1 py-0.5 font-semibold text-amber-950 dark:bg-amber-400/20 dark:text-amber-200">
                           {displayTheme}
                         </mark>
-                        」轻量网页，简洁卡片风，数据存在浏览器里，手机和电脑打开都要排版精致。
+                        」网页应用：采用简洁卡片布局，支持浏览器本地持久化存储，并适配桌面端与移动端视图。
                       </div>
                     </div>
 
-                    {/* Live Interactive Output Card with Blur-in, Water Wave & Confetti */}
+                    {/* Interactive Output Card */}
                     <div className="relative overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-3.5">
                       <MiniConfetti burstKey={confettiBurst} />
 
@@ -813,14 +805,15 @@ export function LandingClient({
                               className={`inline-flex shrink-0 items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-semibold ${palette.pill}`}
                             >
                               <Droplets className="h-3 w-3" aria-hidden />
-                              实时效果
+                              交互预览
                             </span>
                             <span className="truncate text-xs font-bold text-[var(--text)]">
                               {displayTheme}
                             </span>
                             {isGoalReached ? (
-                              <span className="animate-pop-in inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:border-emerald-400/30 dark:bg-emerald-500/15 dark:text-emerald-300">
-                                🎉 今日达标
+                              <span className="animate-pop-in inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:border-emerald-400/30 dark:bg-emerald-500/15 dark:text-emerald-300">
+                                <Check className="h-2.5 w-2.5" aria-hidden />
+                                目标已达成
                               </span>
                             ) : null}
                           </div>
@@ -830,7 +823,7 @@ export function LandingClient({
                             onClick={handleMiniWidgetAction}
                             className="shrink-0 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-[11px] font-semibold text-[var(--text)] transition-all hover:border-[var(--brand)] active:scale-95"
                           >
-                            {isGoalReached ? "再来一轮" : currentPreset.actionLabel}
+                            {isGoalReached ? "重新计数" : currentPreset.actionLabel}
                           </button>
                         </div>
 
@@ -846,13 +839,12 @@ export function LandingClient({
                           <span className="text-[11px] text-[var(--dim)]">
                             {presetKey === "water"
                               ? isGoalReached
-                                ? "已完成 100% · 太棒啦！"
-                                : `已完成 ${barPercent}% · 点满 8 杯有彩蛋`
+                                ? "已完成 100% · 今日目标达成"
+                                : `当前进度 ${barPercent}% · 支持本地存储`
                               : currentPreset.sub}
                           </span>
                         </div>
 
-                        {/* Water-wave animated progress bar */}
                         <div className="relative mt-2.5 h-3 w-full overflow-hidden rounded-full bg-[var(--surface-alt)] shadow-inner">
                           <div
                             className={`relative h-full overflow-hidden rounded-full bg-gradient-to-r transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${palette.bar}`}
@@ -874,7 +866,7 @@ export function LandingClient({
 
                         <div className="mt-3 flex items-center justify-between border-t border-[var(--border)] pt-2.5">
                           <span className="text-[11px] text-[var(--dim)]">
-                            作品详情页支持一键改词与整套复制
+                            详情页支持变量替换与多步配方导出
                           </span>
                           <button
                             type="button"
@@ -884,12 +876,12 @@ export function LandingClient({
                             {copiedDemo ? (
                               <>
                                 <Check className="h-3 w-3 text-emerald-400 dark:text-emerald-700" />
-                                已复制提示词
+                                已复制
                               </>
                             ) : (
                               <>
                                 <Copy className="h-3 w-3" />
-                                复制这段提示词
+                                复制提示词
                               </>
                             )}
                           </button>
@@ -903,7 +895,7 @@ export function LandingClient({
           </div>
         </section>
 
-        {/* DUAL-TRACK INFINITE MARQUEE — Edge Feathering + Hover Spotlight & Sibling Dimming */}
+        {/* DUAL-TRACK ECOSYSTEM MARQUEE */}
         <section className="border-b border-[var(--border)] bg-[var(--surface-subtle)] py-9">
           <div className="mx-auto mb-5 flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4">
             <div className="flex items-center gap-2">
@@ -912,20 +904,19 @@ export function LandingClient({
               </span>
               <span className="h-3.5 w-px bg-[var(--border)]" aria-hidden />
               <span className="text-sm font-bold text-[var(--text)]">
-                悬停暂停聚焦，点击任意 Agent 或 2026 模型直达广场
+                按开发工具与大模型版本快速筛选，点击直达对应列表
               </span>
             </div>
             <Link
               href="/explore"
               className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--dim)] transition-colors hover:text-[var(--text)]"
             >
-              打开完整平级筛选器
+              查看完整筛选
               <ArrowRight className="h-3.5 w-3.5" aria-hidden />
             </Link>
           </div>
 
           <div className="marquee-mask space-y-3 overflow-hidden py-1">
-            {/* Row 1: Agents moving left */}
             <div
               className="flex w-max gap-2.5 animate-marquee-left"
               style={{ animationPlayState: hoveredAgent ? "paused" : "running" }}
@@ -959,7 +950,6 @@ export function LandingClient({
               })}
             </div>
 
-            {/* Row 2: 2026 Models moving right */}
             <div
               className="flex w-max gap-2.5 animate-marquee-right"
               style={{ animationPlayState: hoveredModel ? "paused" : "running" }}
@@ -1008,18 +998,18 @@ export function LandingClient({
           </div>
         </section>
 
-        {/* INTERACTIVE 3-STEP STAGE — Auto Carousel + Spring Device Morph + Interactive Dot Grid */}
+        {/* WORKFLOW SHOWCASE */}
         <section className="mx-auto max-w-6xl px-4 py-14 sm:py-16">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <div className="text-xs font-bold uppercase tracking-wider text-[var(--brand)]">
-                HOW IT WORKS
+                WORKFLOW
               </div>
               <h2 className="mt-1 text-2xl font-bold tracking-tight text-[var(--text)] sm:text-3xl">
-                三步玩转无界造物
+                从体验到复现，三步完成
               </h2>
               <p className="mt-1.5 text-sm text-[var(--dim)]">
-                自动演示完整流程，点选任意步骤即可锁定细看并亲手操作右侧体验台。
+                支持自动演示与手动切换，直观查看在线运行、参数复现与脱敏提交流程。
               </p>
             </div>
 
@@ -1035,13 +1025,12 @@ export function LandingClient({
             ) : (
               <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-[11px] font-medium text-[var(--dim)]">
                 <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--brand)]" aria-hidden />
-                自动轮播中 · 点击步骤可锁定
+                自动轮播中
               </span>
             )}
           </div>
 
           <div className="mt-7 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)]">
-            {/* Step Tabs with 6s Auto-Progress Line */}
             <div className="space-y-3">
               {STEP_ITEMS.map((item) => {
                 const Icon = item.icon;
@@ -1104,7 +1093,6 @@ export function LandingClient({
               })}
             </div>
 
-            {/* Interactive Mouse-Illuminated Dot-Grid Workbench */}
             <div
               onMouseMove={handleStageMouseMove}
               onMouseLeave={() => setStageMouse((prev) => ({ ...prev, active: false }))}
@@ -1126,7 +1114,7 @@ export function LandingClient({
                   <div className="flex h-full flex-col">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="shadow-card rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs font-semibold text-[var(--text)]">
-                        互动演示 · 平滑形变双端体验台
+                        多端视图实时预览
                       </span>
                       <div className="inline-flex rounded-lg border border-[var(--border)] bg-[var(--surface)] p-0.5">
                         <button
@@ -1142,7 +1130,7 @@ export function LandingClient({
                           }`}
                         >
                           <Monitor className="h-3.5 w-3.5" aria-hidden />
-                          电脑视图
+                          桌面视图
                         </button>
                         <button
                           type="button"
@@ -1157,7 +1145,7 @@ export function LandingClient({
                           }`}
                         >
                           <Smartphone className="h-3.5 w-3.5" aria-hidden />
-                          手机框
+                          移动视图
                         </button>
                       </div>
                     </div>
@@ -1181,10 +1169,10 @@ export function LandingClient({
 
                         <div className="flex items-center justify-between border-b border-[var(--border)] pb-2.5">
                           <span className="truncate text-xs font-bold text-[var(--text)]">
-                            极简番茄钟 · 试玩窗
+                            专注计时器
                           </span>
                           <span className="shrink-0 rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
-                            在线运行
+                            运行中
                           </span>
                         </div>
 
@@ -1201,8 +1189,8 @@ export function LandingClient({
                             </div>
                             <p className="mt-1 text-[11px] text-[var(--dim)]">
                               {demoViewport === "mobile"
-                                ? "手机端自适应排版预览"
-                                : "宽屏直接试玩，无需下载安装包"}
+                                ? "移动端自适应布局"
+                                : "桌面端沙箱环境直接运行"}
                             </p>
                           </div>
 
@@ -1210,7 +1198,7 @@ export function LandingClient({
                             className={`flex gap-2 ${demoViewport === "mobile" ? "mt-4" : "mt-0"}`}
                           >
                             <span className="rounded-lg bg-[var(--accent)] px-3 py-1.5 text-[11px] font-semibold text-[var(--accent-ink)]">
-                              开始专注
+                              开始计时
                             </span>
                             <span className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-[11px] font-medium text-[var(--text-secondary)]">
                               重置
@@ -1235,7 +1223,7 @@ export function LandingClient({
                   <div className="flex h-full flex-col justify-between gap-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="shadow-card rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs font-semibold text-[var(--text)]">
-                        互动演示 · 配方变量高亮与一键复制
+                        变量替换与步骤导出
                       </span>
                       <button
                         type="button"
@@ -1251,7 +1239,7 @@ export function LandingClient({
                         ) : (
                           <Copy className="h-3.5 w-3.5" />
                         )}
-                        {stepCopied ? "已复制整套步骤" : "一键复制全部步骤"}
+                        {stepCopied ? "已复制全部步骤" : "复制全部步骤"}
                       </button>
                     </div>
 
@@ -1259,27 +1247,27 @@ export function LandingClient({
                       <div className="shadow-card rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
                         <div className="flex items-center gap-2 text-xs">
                           <span className="rounded bg-[var(--surface-alt)] px-2 py-0.5 font-semibold text-[var(--text-secondary)]">
-                            第 1 步 · 搭出初版
+                            步骤 01
                           </span>
-                          <span className="font-bold text-[var(--text)]">先做出核心界面与本地保存</span>
+                          <span className="font-bold text-[var(--text)]">初始化页面结构与本地存储</span>
                         </div>
                         <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">
-                          帮我做一个「
+                          构建「
                           <mark className="rounded bg-amber-100 px-1 py-0.5 font-semibold text-amber-950 dark:bg-amber-400/20 dark:text-amber-200">
                             {displayTheme}
                           </mark>
-                          」网页，支持添加和删除卡片，刷新页面后数据保留在本地浏览器里。
+                          」网页应用，支持条目的增删与状态切换，数据通过 LocalStorage 持久化保存。
                         </p>
                       </div>
                       <div className="shadow-card rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
                         <div className="flex items-center gap-2 text-xs">
                           <span className="rounded bg-[var(--surface-alt)] px-2 py-0.5 font-semibold text-[var(--text-secondary)]">
-                            第 2 步 · 细节打磨
+                            步骤 02
                           </span>
-                          <span className="font-bold text-[var(--text)]">优化手机端显示与微动效</span>
+                          <span className="font-bold text-[var(--text)]">响应式排版与交互细节优化</span>
                         </div>
                         <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">
-                          给每个操作加上轻微的过渡动画，并确保在微信内置浏览器和手机竖屏下按钮不遮挡。
+                          为状态变更补充平滑过渡动效，并确保移动端竖屏及微信内置浏览器下布局完整。
                         </p>
                       </div>
                     </div>
@@ -1291,7 +1279,7 @@ export function LandingClient({
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-1.5 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800 dark:border-emerald-400/30 dark:bg-emerald-500/15 dark:text-emerald-300">
                         <ShieldCheck className="h-3.5 w-3.5" aria-hidden />
-                        互动演示 · 聊天记录自动隐私脱敏
+                        敏感信息自动脱敏
                       </span>
                       <button
                         type="button"
@@ -1301,45 +1289,45 @@ export function LandingClient({
                         }}
                         className="rounded-lg bg-[var(--accent)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-ink)] transition-all hover:bg-[var(--accent-hover)] active:scale-95"
                       >
-                        {sanitized ? "对比脱敏前原文" : "一键模拟自动脱敏"}
+                        {sanitized ? "查看脱敏前" : "应用脱敏处理"}
                       </button>
                     </div>
 
                     <div className="shadow-card rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4">
                       <div className="text-[11px] font-semibold text-[var(--dim)]">
                         {sanitized
-                          ? "脱敏后（安全整理，服务器不保存原文）"
-                          : "粘贴的原始对话示例（含敏感信息）"}
+                          ? "脱敏处理结果（服务端不留存原始对话）"
+                          : "原始对话示例（含待过滤敏感字段）"}
                       </div>
                       <div className="mt-2.5 space-y-2.5 font-mono text-xs leading-relaxed text-[var(--text-secondary)]">
                         <p>
-                          我：先接上我的测试密钥{" "}
+                          配置测试凭据{" "}
                           {sanitized ? (
                             <span className="rounded bg-emerald-50 px-1.5 py-0.5 font-sans font-semibold text-emerald-700 ring-1 ring-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:ring-emerald-400/30">
-                              [已自动脱敏：API 密钥]
+                              [已脱敏：API 密钥]
                             </span>
                           ) : (
                             <span className="rounded bg-rose-50 px-1.5 py-0.5 text-rose-700 ring-1 ring-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:ring-rose-400/30">
                               sk-demo-9f8a7b6c5d4e
                             </span>
                           )}{" "}
-                          跑通接口。
+                          完成接口联调。
                         </p>
                         <p>
-                          我：页脚联系方式先放{" "}
+                          联系信息填写{" "}
                           {sanitized ? (
                             <span className="rounded bg-emerald-50 px-1.5 py-0.5 font-sans font-semibold text-emerald-700 ring-1 ring-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:ring-emerald-400/30">
-                              [已自动脱敏：手机号]
+                              [已脱敏：手机号]
                             </span>
                           ) : (
                             <span className="rounded bg-rose-50 px-1.5 py-0.5 text-rose-700 ring-1 ring-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:ring-rose-400/30">
                               13800138000
                             </span>
                           )}{" "}
-                          和{" "}
+                          与{" "}
                           {sanitized ? (
                             <span className="rounded bg-emerald-50 px-1.5 py-0.5 font-sans font-semibold text-emerald-700 ring-1 ring-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:ring-emerald-400/30">
-                              [已自动脱敏：邮箱]
+                              [已脱敏：邮箱]
                             </span>
                           ) : (
                             <span className="rounded bg-rose-50 px-1.5 py-0.5 text-rose-700 ring-1 ring-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:ring-rose-400/30">
@@ -1357,20 +1345,20 @@ export function LandingClient({
           </div>
         </section>
 
-        {/* ASYMMETRIC BENTO GRID (WHY WUJIE) — Living Micro-Demos + Spotlight Glowing Borders */}
+        {/* BENTO GRID FEATURES */}
         <section className="mx-auto max-w-6xl px-4 pb-16">
           <div className="text-xs font-bold uppercase tracking-wider text-[var(--brand)]">
-            WHY WUJIE
+            CAPABILITIES
           </div>
           <h2 className="mt-1 text-2xl font-bold tracking-tight text-[var(--text)] sm:text-3xl">
-            为普通人打磨的 AI 作品游乐场
+            为真实应用交付与复现而设计
           </h2>
           <p className="mt-1.5 text-sm text-[var(--dim)]">
-            把鼠标滑过下方每张卡片，体验专为 AI 作品设计的细节巧思。
+            聚焦可运行的实际作品、清晰的构建路径与规范的隐私安全保障。
           </p>
 
           <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-12">
-            {/* Bento 1 (7 cols ~2fr): Magnetic Agent x Model Pairing */}
+            {/* Bento 1 */}
             <SpotlightCard className="lg:col-span-7" innerClassName="p-6 flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between gap-2">
@@ -1378,14 +1366,14 @@ export function LandingClient({
                     <Bot className="h-5 w-5" aria-hidden />
                   </div>
                   <span className="rounded-full border border-indigo-200/80 bg-indigo-50/70 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 dark:border-sky-400/30 dark:bg-sky-500/15 dark:text-sky-300">
-                    平级架构 · 悬停吸合演示
+                    平级索引
                   </span>
                 </div>
                 <h3 className="mt-4 text-base font-bold text-[var(--text)]">
-                  Agent 与具体模型平级自由组合
+                  Agent 与大模型平级检索
                 </h3>
                 <p className="mt-1.5 text-xs leading-relaxed text-[var(--dim)] sm:text-sm">
-                  不止按编程工具找，也按具体模型版本找。Trae、Cursor、Claude Code 与 DeepSeek-V4、Kimi-K3、MiniMax M4、GLM-5.3、Step 5 自由交叉筛选。
+                  独立索引开发工具与具体模型版本，支持 Trae、Cursor、Claude Code 与 DeepSeek-V4、Kimi-K3、MiniMax M4、GLM-5.3、Step 5 等任意组合检索。
                 </p>
               </div>
 
@@ -1406,7 +1394,7 @@ export function LandingClient({
               </div>
             </SpotlightCard>
 
-            {/* Bento 2 (5 cols ~1fr): 5 Form Factors Fanned Dock */}
+            {/* Bento 2 */}
             <SpotlightCard className="lg:col-span-5" innerClassName="p-6 flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between gap-2">
@@ -1414,12 +1402,12 @@ export function LandingClient({
                     <Layers className="h-5 w-5" aria-hidden />
                   </div>
                   <span className="rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--dim)]">
-                    多端形态
+                    全形态支持
                   </span>
                 </div>
-                <h3 className="mt-4 text-base font-bold text-[var(--text)]">覆盖 5 种日常作品形态</h3>
+                <h3 className="mt-4 text-base font-bold text-[var(--text)]">覆盖 5 类应用形态</h3>
                 <p className="mt-1.5 text-xs leading-relaxed text-[var(--dim)] sm:text-sm">
-                  网页、微信小程序、手机 App、浏览器小工具与桌面软件统一收录，手机电脑随时试玩。
+                  统一收录网页应用、微信小程序、移动 App、浏览器扩展与桌面软件，提供对应运行与获取入口。
                 </p>
               </div>
 
@@ -1440,7 +1428,7 @@ export function LandingClient({
               </div>
             </SpotlightCard>
 
-            {/* Bento 3 (5 cols ~1fr): Verified Real Works */}
+            {/* Bento 3 */}
             <SpotlightCard className="lg:col-span-5" innerClassName="p-6 flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between gap-2">
@@ -1448,19 +1436,19 @@ export function LandingClient({
                     <Sparkles className="h-5 w-5" aria-hidden />
                   </div>
                   <span className="rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--dim)]">
-                    真实可玩
+                    审核收录
                   </span>
                 </div>
                 <h3 className="mt-4 text-base font-bold text-[var(--text)]">
-                  先审后发 · 拒绝虚构演示
+                  严格审核 · 仅收录可运行作品
                 </h3>
                 <p className="mt-1.5 text-xs leading-relaxed text-[var(--dim)] sm:text-sm">
-                  每件上架作品都有真实体验入口与可复现步骤，配方默认遵循 CC BY 4.0 协议开放学习。
+                  仅展示经核验的可访问作品与完整复现步骤；文字配方默认遵循 CC BY 4.0 协议开放共享。
                 </p>
               </div>
 
               <div className="mt-5 space-y-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-3">
-                {["体验链接自动健康巡检", "附完整可改词复现步骤", "CC BY 4.0 开源配方共享"].map(
+                {["外链可用性定期巡检", "完整提示词与参数说明", "CC BY 4.0 协议开放共享"].map(
                   (label, i) => (
                     <div
                       key={label}
@@ -1477,7 +1465,7 @@ export function LandingClient({
               </div>
             </SpotlightCard>
 
-            {/* Bento 4 (7 cols ~2fr): Live Matrix-Scramble Auto-Redaction */}
+            {/* Bento 4 */}
             <SpotlightCard
               className="lg:col-span-7"
               innerClassName="p-6 flex flex-col justify-between"
@@ -1490,14 +1478,14 @@ export function LandingClient({
                     <ShieldCheck className="h-5 w-5" aria-hidden />
                   </div>
                   <span className="rounded-full border border-emerald-200 bg-emerald-50/80 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:border-emerald-400/30 dark:bg-emerald-500/15 dark:text-emerald-300">
-                    隐私守护 · 悬停触发打码演示
+                    隐私保护
                   </span>
                 </div>
                 <h3 className="mt-4 text-base font-bold text-[var(--text)]">
-                  聊天记录自动脱敏 · 服务器不落盘
+                  提交前自动脱敏 · 原始记录不落盘
                 </h3>
                 <p className="mt-1.5 text-xs leading-relaxed text-[var(--dim)] sm:text-sm">
-                  投稿整理前自动识别并替换常见 API 密钥、手机号、邮箱与内网地址，安全无忧分享你的造物过程。
+                  整理对话前自动识别并替换常见 API 密钥、手机号、邮箱与内网地址，服务端不留存原始对话内容。
                 </p>
               </div>
 
@@ -1515,9 +1503,9 @@ export function LandingClient({
                 className="mt-5 rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-3.5 font-mono text-xs"
               >
                 <div className="flex items-center justify-between text-[10px] text-[var(--dim)]">
-                  <span>sanitize.ts · 实时隐私拦截引擎</span>
+                  <span>自动脱敏校验</span>
                   <span className={bentoRedacted ? "font-semibold text-emerald-600 dark:text-emerald-400" : ""}>
-                    {bentoRedacted ? "✓ 已自动加密替换" : "悬停或点击体验脱敏 →"}
+                    {bentoRedacted ? "已加密替换" : "查看脱敏状态"}
                   </span>
                 </div>
                 <div className="mt-2.5 space-y-2 text-[var(--text-secondary)]">
@@ -1526,7 +1514,7 @@ export function LandingClient({
                     {bentoRedacted ? (
                       <span className="animate-pop-in inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-sans text-[11px] font-semibold text-emerald-700 dark:border-emerald-400/30 dark:bg-emerald-500/15 dark:text-emerald-300">
                         <ShieldCheck className="h-3 w-3" aria-hidden />
-                        [已自动脱敏 · API 密钥]
+                        [已脱敏 · API 密钥]
                       </span>
                     ) : (
                       <span className="rounded bg-rose-50 px-2 py-0.5 text-rose-700 ring-1 ring-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:ring-rose-400/30">
@@ -1539,7 +1527,7 @@ export function LandingClient({
                     {bentoRedacted ? (
                       <span className="animate-pop-in inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-sans text-[11px] font-semibold text-emerald-700 dark:border-emerald-400/30 dark:bg-emerald-500/15 dark:text-emerald-300">
                         <ShieldCheck className="h-3 w-3" aria-hidden />
-                        [已自动脱敏 · 手机号]
+                        [已脱敏 · 手机号]
                       </span>
                     ) : (
                       <span className="rounded bg-rose-50 px-2 py-0.5 text-rose-700 ring-1 ring-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:ring-rose-400/30">
@@ -1553,7 +1541,7 @@ export function LandingClient({
           </div>
         </section>
 
-        {/* HIGH-CONTRAST DEEP INDIGO-OBSIDIAN TECH FINALE CTA */}
+        {/* FINAL CTA BANNER */}
         <section className="mx-auto max-w-6xl px-4 pb-20">
           <div className="relative overflow-hidden rounded-2xl border border-slate-800 bg-[#0F172A] px-6 py-10 text-[#F8FAFC] shadow-[0_20px_50px_-20px_rgba(15,23,42,0.45)] dark:border-white/10 dark:bg-[#13141C] dark:shadow-[0_20px_50px_-18px_rgba(56,189,248,0.18)] sm:px-10 sm:py-12">
             <div className="bg-tech-grid-dark pointer-events-none absolute inset-0" aria-hidden />
@@ -1570,13 +1558,13 @@ export function LandingClient({
               <div className="max-w-xl">
                 <div className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-medium text-sky-200 backdrop-blur-xs">
                   <Sparkles className="h-3.5 w-3.5 text-[#38BDF8]" aria-hidden />
-                  第一批真实作品正在征集中
+                  开放收录
                 </div>
                 <h2 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
-                  把你的 AI 灵感作品，放进广场第一排
+                  分享你的 AI 应用作品与构建方法
                 </h2>
                 <p className="mt-2 text-sm text-[#94A3B8]">
-                  不论是 10 分钟做的生活小工具，还是打磨了一周的创意应用，贴入聊天记录就能快速生成展示页。
+                  无论是效率工具还是创意交互应用，导入对话记录即可生成规范的作品展示页与复现配方。
                 </p>
               </div>
 
@@ -1585,7 +1573,7 @@ export function LandingClient({
                   href="/explore"
                   className="group relative inline-flex items-center gap-1.5 overflow-hidden rounded-xl bg-[#F8FAFC] px-5 py-3 text-sm font-semibold text-[#0F172A] transition-all hover:-translate-y-0.5 hover:shadow-[0_10px_30px_-8px_rgba(56,189,248,0.45)] dark:bg-[#38BDF8] dark:text-[#09090B]"
                 >
-                  进入作品广场
+                  浏览作品广场
                   <ArrowRight
                     className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
                     aria-hidden
@@ -1596,7 +1584,7 @@ export function LandingClient({
                   className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-5 py-3 text-sm font-semibold text-[#F8FAFC] backdrop-blur-xs transition-all hover:-translate-y-0.5 hover:bg-white/15"
                 >
                   <Plus className="h-4 w-4" aria-hidden />
-                  投稿我的作品
+                  提交作品
                 </Link>
               </div>
             </div>

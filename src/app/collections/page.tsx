@@ -3,8 +3,8 @@ import { CollectionsClient } from "@/components/CollectionsClient";
 import { workRepository } from "@/lib/repository";
 
 export const metadata: Metadata = {
-  title: "我的收藏与本地草稿 — 无界造物 WUJIE",
-  description: "管理收藏的 Vibe Coding Prompt 配方与本地投稿草稿。",
+  title: "我的收藏与草稿 — 无界造物 WUJIE",
+  description: "管理已收藏的 AI 应用复现配方与当前设备保存的本地提交草稿。",
 };
 
 export default function CollectionsPage() {

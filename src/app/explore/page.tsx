@@ -6,7 +6,7 @@ import { workRepository } from "@/lib/repository";
 export const metadata: Metadata = {
   title: "作品广场 — 无界造物 WUJIE",
   description:
-    "按 Agent 工具、2026 国产与海外大模型、形态与场景平级浏览真实可玩的 AI 作品与提示词复现步骤。",
+    "按 Agent 工具、大模型版本、应用形态与使用场景检索可在线体验的 AI 作品与完整复现步骤。",
 };
 
 export default function ExplorePage() {

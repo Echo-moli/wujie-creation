@@ -23,7 +23,7 @@ function DraftPreviewInner() {
   if (draft === undefined) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[var(--bg)] text-sm text-[var(--dim)]">
-        正在打开本地草稿预览…
+        正在加载本地草稿预览…
       </div>
     );
   }
@@ -31,22 +31,22 @@ function DraftPreviewInner() {
   if (!draft) {
     return (
       <div className="flex min-h-screen flex-col bg-[var(--bg)] text-[var(--text)]">
-        <SubPageHeader badge="本地草稿预览" />
+        <SubPageHeader badge="草稿预览" />
         <main className="mx-auto flex w-full max-w-lg flex-1 flex-col items-center justify-center px-4 py-16 text-center">
-          <div className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-8 shadow-xs">
+          <div className="shadow-card rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-8">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 text-amber-600 dark:border-amber-400/30 dark:bg-amber-500/15 dark:text-amber-300">
               <FileWarning className="h-6 w-6" />
             </div>
-            <h1 className="mt-4 text-lg font-bold text-[var(--text)]">没有找到这份本地草稿</h1>
+            <h1 className="mt-4 text-lg font-bold text-[var(--text)]">未找到对应本地草稿</h1>
             <p className="mt-2 text-xs leading-relaxed text-[var(--dim)]">
-              草稿只保存在你刚才编辑的这台设备浏览器里。如果你换了设备，可以重新去投稿工坊整理。
+              草稿仅保存在编辑时的浏览器本地存储中。如已切换设备或清理缓存，可前往「提交作品」重新生成。
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-2">
               <Link
                 href="/submit"
                 className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-hover)]"
               >
-                去投稿工坊
+                前往提交作品
               </Link>
               <Link
                 href="/explore"

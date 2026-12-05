@@ -9,6 +9,7 @@ import {
   Copy,
   Download,
   ExternalLink,
+  Info,
   Sparkles,
   Wand2,
 } from "lucide-react";
@@ -26,7 +27,7 @@ function HighlightedPrompt({
 }) {
   const parts = text.split(/(\{\{[^{}]+\}\})/g);
   return (
-    <p className="whitespace-pre-wrap text-sm leading-relaxed text-[var(--text)]">
+    <p className="whitespace-pre-wrap text-sm leading-relaxed text-[var(--text-secondary)]">
       {parts.map((part, idx) => {
         const match = part.match(/^\{\{([^{}]+)\}\}$/);
         if (!match) return <span key={idx}>{part}</span>;
@@ -95,7 +96,7 @@ export function PromptRecipePanel({ work }: { work: WorkItem }) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `${work.slug}-步骤配方.md`;
+    a.download = `${work.slug}-recipe.md`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -125,7 +126,7 @@ export function PromptRecipePanel({ work }: { work: WorkItem }) {
 
   return (
     <aside className="flex flex-col gap-4">
-      <div className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-5 shadow-card">
+      <div className="shadow-card rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-5">
         <h1 className="text-xl font-bold tracking-tight text-[var(--text)]">{work.title}</h1>
         <p className="mt-1.5 text-sm leading-relaxed text-[var(--dim)]">{work.summary}</p>
 
@@ -151,7 +152,7 @@ export function PromptRecipePanel({ work }: { work: WorkItem }) {
                 title={info.tagline}
                 className="inline-flex items-center gap-1 rounded-md bg-[var(--accent)] px-2.5 py-1 text-xs font-semibold text-[var(--accent-ink)] transition-colors hover:bg-[var(--accent-hover)]"
               >
-                同款工具：{tool}
+                工具：{tool}
                 <ExternalLink className="h-3 w-3 opacity-80" aria-hidden />
               </a>
             );
@@ -168,7 +169,7 @@ export function PromptRecipePanel({ work }: { work: WorkItem }) {
           <ul className="mt-3.5 space-y-1.5 border-t border-[var(--border)] pt-3 text-xs text-[var(--dim)]">
             {work.highlights.map((item, i) => (
               <li key={i} className="flex items-start gap-2">
-                <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--dim)]" aria-hidden />
+                <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--brand)]" aria-hidden />
                 <span>{item}</span>
               </li>
             ))}
@@ -179,10 +180,10 @@ export function PromptRecipePanel({ work }: { work: WorkItem }) {
           <button
             type="button"
             onClick={copyAllSteps}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-1.5 text-xs font-semibold text-[var(--accent-ink)] transition-colors hover:bg-[var(--accent-hover)]"
+            className="hover-shadow-brand inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-1.5 text-xs font-semibold text-[var(--accent-ink)] transition-colors hover:bg-[var(--accent-hover)]"
           >
             {copiedAll ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-            {copiedAll ? "已复制全部步骤" : "一键复制全部步骤"}
+            {copiedAll ? "已复制全部步骤" : "复制全部步骤"}
           </button>
           <button
             type="button"
@@ -190,21 +191,21 @@ export function PromptRecipePanel({ work }: { work: WorkItem }) {
             className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-alt)]"
           >
             <Download className="h-3.5 w-3.5" />
-            保存文字版教程
+            导出 Markdown 文档
           </button>
         </div>
       </div>
 
       {detectedVars.length > 0 ? (
-        <div className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-card">
+        <div className="shadow-card rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4">
           <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--text)]">
-            <Wand2 className="h-3.5 w-3.5 text-[var(--dim)]" aria-hidden />
-            改几个词，变成你自己的版本（改完直接复制下面步骤）
+            <Wand2 className="h-3.5 w-3.5 text-[var(--brand)]" aria-hidden />
+            自定义变量参数（修改后直接复制下方提示词）
           </div>
           <div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {detectedVars.map((v) => (
               <label key={v} className="block">
-                <span className="text-[11px] font-medium text-[var(--dim)]">把「{v}」换成：</span>
+                <span className="text-[11px] font-medium text-[var(--dim)]">参数「{v}」：</span>
                 <input
                   type="text"
                   value={varValues[v] ?? ""}
@@ -225,7 +226,7 @@ export function PromptRecipePanel({ work }: { work: WorkItem }) {
           return (
             <div
               key={step.step}
-              className="overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] shadow-[0_1px_2px_rgba(0,0,0,0.02)]"
+              className="shadow-card overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)]"
             >
               <div className="flex items-center justify-between gap-2 px-4 py-3">
                 <button
@@ -251,7 +252,7 @@ export function PromptRecipePanel({ work }: { work: WorkItem }) {
                 >
                   {isCopied ? (
                     <>
-                      <Check className="h-3.5 w-3.5 text-emerald-600" />
+                      <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                       已复制
                     </>
                   ) : (
@@ -267,8 +268,9 @@ export function PromptRecipePanel({ work }: { work: WorkItem }) {
                 <div className="border-t border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-3.5">
                   <HighlightedPrompt text={step.prompt} variables={varValues} />
                   {step.tip ? (
-                    <p className="mt-3 rounded-lg border border-amber-200/80 bg-amber-50/70 px-3 py-2 text-xs text-amber-900 dark:border-amber-400/30 dark:bg-amber-500/15 dark:text-amber-200">
-                      💡 避坑小贴士：{step.tip}
+                    <p className="mt-3 flex items-start gap-1.5 rounded-lg border border-amber-200/80 bg-amber-50/70 px-3 py-2 text-xs text-amber-900 dark:border-amber-400/30 dark:bg-amber-500/15 dark:text-amber-200">
+                      <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
+                      <span>注意事项：{step.tip}</span>
                     </p>
                   ) : null}
                 </div>
@@ -279,11 +281,11 @@ export function PromptRecipePanel({ work }: { work: WorkItem }) {
       </div>
 
       {ruleFiles.length > 0 && currentRule ? (
-        <div className="overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] shadow-card">
+        <div className="shadow-card overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)]">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] px-4 py-2.5">
             <div className="flex items-center gap-2">
               <Code2 className="h-4 w-4 text-[var(--dim)]" aria-hidden />
-              <span className="text-xs font-bold text-[var(--text)]">给 AI 的长期要求（规则文件）</span>
+              <span className="text-xs font-bold text-[var(--text)]">项目规则文件（Rules）</span>
               <div className="flex gap-1">
                 {ruleFiles.map((rf, idx) => (
                   <button
@@ -308,7 +310,7 @@ export function PromptRecipePanel({ work }: { work: WorkItem }) {
                 onClick={copyRule}
                 className="inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs font-semibold text-[var(--text-secondary)] hover:bg-[var(--surface-alt)]"
               >
-                {copiedRule ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />}
+                {copiedRule ? <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" /> : <Copy className="h-3 w-3" />}
                 {copiedRule ? "已复制" : "复制"}
               </button>
               <button
@@ -322,7 +324,7 @@ export function PromptRecipePanel({ work }: { work: WorkItem }) {
             </div>
           </div>
 
-          <pre className="overflow-x-auto bg-[var(--surface-subtle)] p-4 font-mono text-xs leading-relaxed text-[var(--text)]">
+          <pre className="overflow-x-auto bg-[var(--surface-subtle)] p-4 font-mono text-xs leading-relaxed text-[var(--text-secondary)]">
             <code>{currentRule.content}</code>
           </pre>
         </div>

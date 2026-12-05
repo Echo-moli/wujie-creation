@@ -22,10 +22,10 @@ export default async function CreatorPage({ params }: PageProps) {
 
   return (
     <div className="flex min-h-screen flex-col bg-[var(--bg)] text-[var(--text)]">
-      <SubPageHeader badge="创作者主页" />
+      <SubPageHeader badge="作者主页" />
 
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 pb-16">
-        <section className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-6 shadow-card">
+        <section className="shadow-card rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <h1 className="text-2xl font-bold tracking-tight text-[var(--text)]">
@@ -39,7 +39,7 @@ export default async function CreatorPage({ params }: PageProps) {
                   key={tool}
                   className="rounded-md bg-[var(--accent)] px-2.5 py-1 text-xs font-semibold text-[var(--accent-ink)]"
                 >
-                  常用：{tool}
+                  常用工具：{tool}
                 </span>
               ))}
             </div>
@@ -51,7 +51,7 @@ export default async function CreatorPage({ params }: PageProps) {
             <Link
               key={work.id}
               href={`/work/${work.slug}`}
-              className="flex flex-col justify-between rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-card transition-all hover:border-[var(--brand)] hover:shadow-sm"
+              className="shadow-card hover-shadow-card flex flex-col justify-between rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-4 transition-all hover:border-[var(--brand)]"
             >
               <div>
                 <div className="flex items-center justify-between gap-2 text-xs">
@@ -65,9 +65,9 @@ export default async function CreatorPage({ params }: PageProps) {
                   {work.summary}
                 </p>
               </div>
-              <div className="mt-4 flex items-center gap-1 border-t border-[var(--border)] pt-3 text-xs font-semibold text-[var(--text)]">
-                <Sparkles className="h-3.5 w-3.5 text-[var(--dim)]" aria-hidden />
-                去体验并抄作业 →
+              <div className="mt-4 flex items-center gap-1 border-t border-[var(--border)] pt-3 text-xs font-semibold text-[var(--brand)]">
+                <Sparkles className="h-3.5 w-3.5" aria-hidden />
+                查看作品与复现步骤 →
               </div>
             </Link>
           ))}
