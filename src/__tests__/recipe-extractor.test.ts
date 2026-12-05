@@ -5,7 +5,7 @@ describe("extractRecipeHeuristic", () => {
   it("detects domestic tools like Trae and 通义灵码", () => {
     const raw = `我：用 Trae 搭配通义灵码做一个「极简记账本」网页，记录每天买咖啡和吃饭的花费。
 AI：好的。
-我：把图表改成深色风格。`;
+我：把图表改成深色风格，并增加每周支出汇总统计与导出功能。`;
     const recipe = extractRecipeHeuristic(raw);
     expect(recipe.tools).toContain("Trae");
     expect(recipe.tools).toContain("通义灵码");
