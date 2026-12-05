@@ -1,21 +1,65 @@
 @import "tailwindcss";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root {
   color-scheme: light;
-  --bg: #fafafa;
+  --bg: #f5f7fa;
   --surface: #ffffff;
-  --surface-alt: #f4f4f5;
-  --surface-hover: #f9fafb;
-  --text: #111111;
-  --text-secondary: #3f3f46;
-  --dim: #71717a;
-  --border: #e4e4e7;
-  --border-strong: #d4d4d8;
-  --accent: #111111;
+  --surface-alt: #eef2f6;
+  --surface-subtle: #f8fafc;
+  --surface-glass: rgba(255, 255, 255, 0.82);
+  --text: #0f172a;
+  --text-secondary: #334155;
+  --dim: #64748b;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --accent: #0f172a;
   --accent-ink: #ffffff;
-  --accent-hover: #27272a;
+  --accent-hover: #1e293b;
+  --brand: #4f46e5;
+  --brand-2: #06b6d4;
   --coral: #e11d48;
-  --radius: 12px;
+  --card-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.06);
+  --card-shadow-hover: 0 12px 30px -10px rgba(79, 70, 229, 0.16);
+  --btn-shadow-hover: 0 10px 30px -10px rgba(79, 70, 229, 0.34);
+  --grid-line: rgba(15, 23, 42, 0.045);
+  --dot-color: rgba(100, 116, 139, 0.32);
+  --dot-glow: #4f46e5;
+  --spotlight-border: rgba(79, 70, 229, 0.55);
+  --spotlight-border-2: rgba(6, 182, 212, 0.45);
+  --spotlight-fill: rgba(79, 70, 229, 0.06);
+  --spotlight-fill-2: rgba(6, 182, 212, 0.04);
+  --radius: 14px;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #09090b;
+  --surface: #13141c;
+  --surface-alt: #1b1d28;
+  --surface-subtle: #161822;
+  --surface-glass: rgba(9, 9, 11, 0.78);
+  --text: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --dim: #94a3b8;
+  --border: rgba(255, 255, 255, 0.085);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --accent: #38bdf8;
+  --accent-ink: #09090b;
+  --accent-hover: #7dd3fc;
+  --brand: #38bdf8;
+  --brand-2: #4f46e5;
+  --coral: #fb7185;
+  --card-shadow: 0 8px 28px -10px rgba(2, 6, 23, 0.65);
+  --card-shadow-hover: 0 14px 36px -12px rgba(56, 189, 248, 0.22);
+  --btn-shadow-hover: 0 10px 30px -8px rgba(56, 189, 248, 0.42);
+  --grid-line: rgba(255, 255, 255, 0.05);
+  --dot-color: rgba(148, 163, 184, 0.22);
+  --dot-glow: #38bdf8;
+  --spotlight-border: rgba(56, 189, 248, 0.65);
+  --spotlight-border-2: rgba(79, 70, 229, 0.5);
+  --spotlight-fill: rgba(56, 189, 248, 0.09);
+  --spotlight-fill-2: rgba(79, 70, 229, 0.06);
 }
 
 @property --magic-angle {
@@ -34,6 +78,7 @@
       "Microsoft YaHei", "Segoe UI", Roboto, system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    transition: background-color 0.25s ease, color 0.25s ease;
   }
 
   button,
@@ -42,27 +87,39 @@
   }
 }
 
+.shadow-card {
+  box-shadow: var(--card-shadow);
+}
+
+.hover-shadow-card:hover {
+  box-shadow: var(--card-shadow-hover);
+}
+
+.hover-shadow-brand:hover {
+  box-shadow: var(--btn-shadow-hover);
+}
+
 .bg-dot-grid {
-  background-image: radial-gradient(#d4d4d8 1.25px, transparent 1.25px);
+  background-image: radial-gradient(var(--dot-color) 1.25px, transparent 1.25px);
   background-size: 18px 18px;
 }
 
 .bg-dot-grid-glow {
-  background-image: radial-gradient(#3b82f6 1.6px, transparent 1.6px);
+  background-image: radial-gradient(var(--dot-glow) 1.7px, transparent 1.7px);
   background-size: 18px 18px;
 }
 
 .bg-tech-grid {
   background-image:
-    linear-gradient(to right, rgba(24, 24, 27, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(24, 24, 27, 0.045) 1px, transparent 1px);
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
   background-size: 32px 32px;
 }
 
 .bg-tech-grid-dark {
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.065) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.065) 1px, transparent 1px);
+    linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
   background-size: 28px 28px;
 }
 
@@ -207,35 +264,57 @@
 .magic-box-border {
   background: conic-gradient(
     from var(--magic-angle),
-    #e4e4e7 0deg,
-    #e4e4e7 240deg,
-    #93c5fd 295deg,
-    #a78bfa 330deg,
-    #e4e4e7 360deg
+    var(--border) 0deg,
+    var(--border) 240deg,
+    rgba(79, 70, 229, 0.45) 295deg,
+    rgba(6, 182, 212, 0.5) 335deg,
+    var(--border) 360deg
   );
-  animation: magic-border-spin 6s linear infinite;
+  animation: magic-border-spin 6.5s linear infinite;
+}
+
+[data-theme="dark"] .magic-box-border {
+  background: conic-gradient(
+    from var(--magic-angle),
+    rgba(255, 255, 255, 0.08) 0deg,
+    rgba(255, 255, 255, 0.08) 235deg,
+    rgba(56, 189, 248, 0.55) 295deg,
+    rgba(79, 70, 229, 0.5) 335deg,
+    rgba(255, 255, 255, 0.08) 360deg
+  );
 }
 
 .magic-box-border-active {
   background: conic-gradient(
     from var(--magic-angle),
-    #2563eb 0deg,
-    #06b6d4 110deg,
-    #8b5cf6 220deg,
-    #ec4899 300deg,
-    #2563eb 360deg
+    #4f46e5 0deg,
+    #06b6d4 125deg,
+    #38bdf8 235deg,
+    #4f46e5 360deg
   );
-  animation: magic-border-spin 0.65s linear infinite;
-  box-shadow: 0 0 28px -6px rgba(59, 130, 246, 0.42), 0 0 18px -6px rgba(139, 92, 246, 0.32);
+  animation: magic-border-spin 0.6s linear infinite;
+  box-shadow: 0 12px 34px -8px rgba(79, 70, 229, 0.32), 0 0 22px -6px rgba(6, 182, 212, 0.28);
+}
+
+[data-theme="dark"] .magic-box-border-active {
+  box-shadow: 0 12px 38px -8px rgba(56, 189, 248, 0.38), 0 0 24px -6px rgba(79, 70, 229, 0.32);
 }
 
 .text-tech-gradient {
-  background: linear-gradient(110deg, #1d4ed8 0%, #7c3aed 38%, #0891b2 72%, #2563eb 100%);
+  background: linear-gradient(110deg, #4f46e5 0%, #0284c7 45%, #06b6d4 80%, #4f46e5 100%);
   background-size: 240% auto;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   animation: shimmer-text 6.5s ease-in-out infinite;
+}
+
+[data-theme="dark"] .text-tech-gradient {
+  background: linear-gradient(110deg, #38bdf8 0%, #818cf8 45%, #22d3ee 80%, #38bdf8 100%);
+  background-size: 240% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .btn-shimmer-layer {

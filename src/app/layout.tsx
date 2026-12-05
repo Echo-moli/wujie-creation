@@ -8,12 +8,17 @@ export const metadata: Metadata = {
   icons: { icon: "/icon.webp" },
 };
 
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('wujie_theme');if(t!=='dark'&&t!=='light'){t='light';}document.documentElement.dataset.theme=t;}catch(e){}})();`;
+
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="zh-CN">
-      <body className="min-h-screen bg-[var(--bg)] text-[var(--text)] antialiased selection:bg-zinc-900 selection:text-white">
+    <html lang="zh-CN" data-theme="light" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
+      <body className="min-h-screen bg-[var(--bg)] text-[var(--text)] antialiased selection:bg-[var(--brand)] selection:text-white">
         {children}
       </body>
     </html>

@@ -19,6 +19,7 @@ import {
   X,
 } from "lucide-react";
 import { BrandLogo, SiteFooter } from "@/components/SiteChrome";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { WorkCard } from "@/components/WorkCard";
 import {
   AGENT_GROUPS,
@@ -164,20 +165,23 @@ export function PlazaClient({ works }: { works: WorkItem[] }) {
 
   return (
     <div className="flex min-h-screen flex-col bg-[var(--bg)] text-[var(--text)]">
-      {/* Top Navigation — clicking BrandLogo returns to "/" landing page */}
-      <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-white/95 backdrop-blur-md">
-        <div className="mx-auto flex h-15 max-w-6xl items-center justify-between gap-4 px-4">
+      {/* Top Navigation */}
+      <header
+        className="sticky top-0 z-40 border-b border-[var(--border)] backdrop-blur-xl"
+        style={{ background: "var(--surface-glass)" }}
+      >
+        <div className="mx-auto flex h-15 max-w-6xl items-center justify-between gap-3 px-4">
           <div className="flex items-center gap-3">
             <BrandLogo />
             <span className="hidden h-4 w-px bg-[var(--border)] lg:inline-block" aria-hidden />
-            <span className="hidden text-xs font-semibold text-zinc-500 lg:inline">
+            <span className="hidden text-xs font-semibold text-[var(--dim)] lg:inline">
               作品广场
             </span>
           </div>
 
           <div className="relative hidden max-w-md flex-1 md:block">
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--dim)]"
               aria-hidden
             />
             <input
@@ -185,14 +189,14 @@ export function PlazaClient({ works }: { works: WorkItem[] }) {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="搜作品、Agent（如 Trae）、模型（如 GLM-5.3 / Kimi-K3）…"
-              className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] py-1.5 pl-9 pr-8 text-sm text-[var(--text)] placeholder:text-zinc-400 transition-colors focus:border-zinc-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-black/5"
+              className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] py-1.5 pl-9 pr-8 text-sm text-[var(--text)] placeholder:text-[var(--dim)] transition-colors focus:border-[var(--brand)] focus:bg-[var(--surface)] focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/15 dark:focus:ring-[#38BDF8]/20"
             />
             {query ? (
               <button
                 type="button"
                 onClick={() => setQuery("")}
                 aria-label="清空搜索"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-zinc-400 hover:bg-zinc-200/70 hover:text-zinc-700"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-[var(--dim)] hover:bg-[var(--surface-alt)] hover:text-[var(--text)]"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -200,17 +204,19 @@ export function PlazaClient({ works }: { works: WorkItem[] }) {
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
+            <ThemeToggle />
+
             <Link
               href="/collections"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-white px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-alt)] hover:text-[var(--text)] sm:text-sm"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-alt)] hover:text-[var(--text)] sm:text-sm"
             >
-              <Bookmark className="h-3.5 w-3.5 text-zinc-500" aria-hidden />
+              <Bookmark className="h-3.5 w-3.5 text-[var(--dim)]" aria-hidden />
               <span>我的</span>
             </Link>
 
             <Link
               href="/submit"
-              className="inline-flex items-center gap-1 rounded-lg bg-[var(--accent)] px-3.5 py-1.5 text-xs font-semibold text-[var(--accent-ink)] transition-colors hover:bg-[var(--accent-hover)] sm:text-sm"
+              className="hover-shadow-brand inline-flex items-center gap-1 rounded-lg bg-[var(--accent)] px-3.5 py-1.5 text-xs font-semibold text-[var(--accent-ink)] transition-all hover:bg-[var(--accent-hover)] sm:text-sm"
             >
               <Plus className="h-4 w-4" aria-hidden />
               <span>投稿作品</span>
@@ -223,7 +229,7 @@ export function PlazaClient({ works }: { works: WorkItem[] }) {
         {/* Mobile search bar */}
         <div className="relative md:hidden">
           <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--dim)]"
             aria-hidden
           />
           <input
@@ -231,14 +237,14 @@ export function PlazaClient({ works }: { works: WorkItem[] }) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="搜作品、Agent 或模型…"
-            className="w-full rounded-lg border border-[var(--border)] bg-white py-2 pl-9 pr-4 text-sm text-[var(--text)] placeholder:text-zinc-400 shadow-xs focus:border-zinc-900 focus:outline-none"
+            className="shadow-card w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] py-2 pl-9 pr-4 text-sm text-[var(--text)] placeholder:text-[var(--dim)] focus:border-[var(--brand)] focus:outline-none"
           />
         </div>
 
         {/* Clean Plaza Heading */}
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h1 className="text-xl font-bold tracking-tight text-zinc-900 sm:text-2xl">
+            <h1 className="text-xl font-bold tracking-tight text-[var(--text)] sm:text-2xl">
               作品广场
             </h1>
             <p className="mt-1 text-xs text-[var(--dim)] sm:text-sm">
@@ -247,7 +253,7 @@ export function PlazaClient({ works }: { works: WorkItem[] }) {
           </div>
           <Link
             href="/"
-            className="text-xs font-medium text-zinc-500 transition-colors hover:text-zinc-900"
+            className="text-xs font-medium text-[var(--dim)] transition-colors hover:text-[var(--text)]"
           >
             了解无界造物 →
           </Link>
@@ -255,7 +261,7 @@ export function PlazaClient({ works }: { works: WorkItem[] }) {
 
         {/* Peer-Level Filter Bar + Segmented Sort */}
         <section ref={filterBarRef} className="relative">
-          <div className="rounded-[var(--radius)] border border-[var(--border)] bg-white px-4 py-3 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+          <div className="shadow-card rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] px-4 py-3">
             <div className="flex flex-wrap items-center justify-between gap-2.5">
               <div className="flex flex-wrap items-center gap-2">
                 <button
@@ -264,10 +270,10 @@ export function PlazaClient({ works }: { works: WorkItem[] }) {
                   aria-expanded={openMenu === "agent"}
                   className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors sm:text-sm ${
                     agentFilter !== "all"
-                      ? "border-zinc-900 bg-zinc-900 text-white"
+                      ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]"
                       : openMenu === "agent"
-                        ? "border-zinc-900 bg-[var(--surface-alt)] text-zinc-900"
-                        : "border-[var(--border)] bg-white text-zinc-800 hover:border-zinc-400"
+                        ? "border-[var(--brand)] bg-[var(--surface-alt)] text-[var(--text)]"
+                        : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:border-[var(--border-strong)]"
                   }`}
                 >
                   <Bot className="h-3.5 w-3.5" aria-hidden />
@@ -281,10 +287,10 @@ export function PlazaClient({ works }: { works: WorkItem[] }) {
                   aria-expanded={openMenu === "model"}
                   className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors sm:text-sm ${
                     modelFilter !== "all"
-                      ? "border-zinc-900 bg-zinc-900 text-white"
+                      ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]"
                       : openMenu === "model"
-                        ? "border-zinc-900 bg-[var(--surface-alt)] text-zinc-900"
-                        : "border-[var(--border)] bg-white text-zinc-800 hover:border-zinc-400"
+                        ? "border-[var(--brand)] bg-[var(--surface-alt)] text-[var(--text)]"
+                        : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:border-[var(--border-strong)]"
                   }`}
                 >
                   <Cpu className="h-3.5 w-3.5" aria-hidden />
@@ -298,10 +304,10 @@ export function PlazaClient({ works }: { works: WorkItem[] }) {
                   aria-expanded={openMenu === "type"}
                   className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors sm:text-sm ${
                     typeFilter !== "all"
-                      ? "border-zinc-900 bg-zinc-900 text-white"
+                      ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]"
                       : openMenu === "type"
-                        ? "border-zinc-900 bg-[var(--surface-alt)] text-zinc-900"
-                        : "border-[var(--border)] bg-white text-zinc-600 hover:border-zinc-400 hover:text-zinc-900"
+                        ? "border-[var(--brand)] bg-[var(--surface-alt)] text-[var(--text)]"
+                        : "border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text)]"
                   }`}
                 >
                   <Smartphone className="h-3.5 w-3.5" aria-hidden />
@@ -315,10 +321,10 @@ export function PlazaClient({ works }: { works: WorkItem[] }) {
                   aria-expanded={openMenu === "scene"}
                   className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors sm:text-sm ${
                     sceneFilter !== "all"
-                      ? "border-zinc-900 bg-zinc-900 text-white"
+                      ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]"
                       : openMenu === "scene"
-                        ? "border-zinc-900 bg-[var(--surface-alt)] text-zinc-900"
-                        : "border-[var(--border)] bg-white text-zinc-600 hover:border-zinc-400 hover:text-zinc-900"
+                        ? "border-[var(--brand)] bg-[var(--surface-alt)] text-[var(--text)]"
+                        : "border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text)]"
                   }`}
                 >
                   <LayoutGrid className="h-3.5 w-3.5" aria-hidden />
@@ -327,7 +333,6 @@ export function PlazaClient({ works }: { works: WorkItem[] }) {
                 </button>
               </div>
 
-              {/* Segmented sort control */}
               <div className="inline-flex items-center rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] p-0.5">
                 <button
                   type="button"
@@ -335,8 +340,8 @@ export function PlazaClient({ works }: { works: WorkItem[] }) {
                   aria-pressed={sort === "new"}
                   className={`inline-flex items-center gap-1 rounded-md px-3 py-1 text-xs font-semibold transition-colors ${
                     sort === "new"
-                      ? "bg-zinc-900 text-white shadow-xs"
-                      : "text-zinc-600 hover:text-zinc-900"
+                      ? "bg-[var(--accent)] text-[var(--accent-ink)] shadow-xs"
+                      : "text-[var(--dim)] hover:text-[var(--text)]"
                   }`}
                 >
                   <Clock className="h-3.5 w-3.5" aria-hidden />
@@ -348,8 +353,8 @@ export function PlazaClient({ works }: { works: WorkItem[] }) {
                   aria-pressed={sort === "hot"}
                   className={`inline-flex items-center gap-1 rounded-md px-3 py-1 text-xs font-semibold transition-colors ${
                     sort === "hot"
-                      ? "bg-zinc-900 text-white shadow-xs"
-                      : "text-zinc-600 hover:text-zinc-900"
+                      ? "bg-[var(--accent)] text-[var(--accent-ink)] shadow-xs"
+                      : "text-[var(--dim)] hover:text-[var(--text)]"
                   }`}
                 >
                   <Flame className="h-3.5 w-3.5" aria-hidden />
@@ -359,13 +364,13 @@ export function PlazaClient({ works }: { works: WorkItem[] }) {
             </div>
 
             {hasActiveFilters ? (
-              <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-zinc-100 pt-2.5 text-xs">
+              <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-[var(--border)] pt-2.5 text-xs">
                 <span className="text-[var(--dim)]">当前筛选：</span>
                 {agentFilter !== "all" ? (
                   <button
                     type="button"
                     onClick={() => setAgentFilter("all")}
-                    className="inline-flex items-center gap-1 rounded-md bg-zinc-900 px-2 py-0.5 font-medium text-white"
+                    className="inline-flex items-center gap-1 rounded-md bg-[var(--accent)] px-2 py-0.5 font-semibold text-[var(--accent-ink)]"
                   >
                     Agent: {agentFilter}
                     <X className="h-3 w-3 opacity-80" />
@@ -375,7 +380,7 @@ export function PlazaClient({ works }: { works: WorkItem[] }) {
                   <button
                     type="button"
                     onClick={() => setModelFilter("all")}
-                    className="inline-flex items-center gap-1 rounded-md bg-zinc-900 px-2 py-0.5 font-medium text-white"
+                    className="inline-flex items-center gap-1 rounded-md bg-[var(--accent)] px-2 py-0.5 font-semibold text-[var(--accent-ink)]"
                   >
                     模型: {modelFilter}
                     <X className="h-3 w-3 opacity-80" />
@@ -385,7 +390,7 @@ export function PlazaClient({ works }: { works: WorkItem[] }) {
                   <button
                     type="button"
                     onClick={() => setTypeFilter("all")}
-                    className="inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--surface-alt)] px-2 py-0.5 font-medium text-zinc-800"
+                    className="inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--surface-alt)] px-2 py-0.5 font-medium text-[var(--text)]"
                   >
                     {TYPE_LABEL[typeFilter]}
                     <X className="h-3 w-3 opacity-70" />
@@ -395,7 +400,7 @@ export function PlazaClient({ works }: { works: WorkItem[] }) {
                   <button
                     type="button"
                     onClick={() => setSceneFilter("all")}
-                    className="inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--surface-alt)] px-2 py-0.5 font-medium text-zinc-800"
+                    className="inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--surface-alt)] px-2 py-0.5 font-medium text-[var(--text)]"
                   >
                     {sceneFilter}
                     <X className="h-3 w-3 opacity-70" />
@@ -405,7 +410,7 @@ export function PlazaClient({ works }: { works: WorkItem[] }) {
                   <button
                     type="button"
                     onClick={() => setQuery("")}
-                    className="inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--surface-alt)] px-2 py-0.5 font-medium text-zinc-800"
+                    className="inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--surface-alt)] px-2 py-0.5 font-medium text-[var(--text)]"
                   >
                     关键词: {query.trim()}
                     <X className="h-3 w-3 opacity-70" />
@@ -414,7 +419,7 @@ export function PlazaClient({ works }: { works: WorkItem[] }) {
                 <button
                   type="button"
                   onClick={resetAllFilters}
-                  className="ml-1 text-zinc-500 underline underline-offset-2 hover:text-zinc-900"
+                  className="ml-1 text-[var(--dim)] underline underline-offset-2 hover:text-[var(--text)]"
                 >
                   清空全部
                 </button>
@@ -424,12 +429,12 @@ export function PlazaClient({ works }: { works: WorkItem[] }) {
 
           {/* Popover Menu */}
           {openMenu ? (
-            <div className="mt-2 overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-white shadow-lg">
+            <div className="shadow-card mt-2 overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)]">
               <div className="max-h-[65vh] overflow-y-auto p-4 sm:p-5">
                 {openMenu === "agent" ? (
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-zinc-500">
+                      <span className="text-xs font-semibold text-[var(--dim)]">
                         选择 AI 编程工具 / Agent（与模型平级，全面收纳）
                       </span>
                       <button
@@ -438,7 +443,7 @@ export function PlazaClient({ works }: { works: WorkItem[] }) {
                           setAgentFilter("all");
                           setOpenMenu(null);
                         }}
-                        className="rounded-md border border-[var(--border)] bg-white px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-[var(--surface-alt)]"
+                        className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-alt)]"
                       >
                         查看全部 Agent
                       </button>
@@ -447,11 +452,11 @@ export function PlazaClient({ works }: { works: WorkItem[] }) {
                       {AGENT_GROUPS.map((grp) => (
                         <div
                           key={grp.group}
-                          className="rounded-xl border border-[var(--border)] bg-[#fafafa] p-3.5"
+                          className="rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-3.5"
                         >
                           <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold text-zinc-900">{grp.group}</span>
-                            <span className="text-[11px] text-zinc-400">{grp.items.length}</span>
+                            <span className="text-xs font-bold text-[var(--text)]">{grp.group}</span>
+                            <span className="text-[11px] text-[var(--dim)]">{grp.items.length}</span>
                           </div>
                           <div className="mt-2.5 flex flex-wrap gap-1.5">
                             {grp.items.map((item) => {
@@ -467,8 +472,8 @@ export function PlazaClient({ works }: { works: WorkItem[] }) {
                                   }}
                                   className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
                                     active
-                                      ? "border-zinc-900 bg-zinc-900 text-white"
-                                      : "border-[var(--border)] bg-white text-zinc-700 hover:border-zinc-400 hover:text-zinc-900"
+                                      ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]"
+                                      : "border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--brand)] hover:text-[var(--text)]"
                                   }`}
                                 >
                                   {item.name}
@@ -485,7 +490,7 @@ export function PlazaClient({ works }: { works: WorkItem[] }) {
                 {openMenu === "model" ? (
                   <div className="space-y-5">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-zinc-500">
+                      <span className="text-xs font-semibold text-[var(--dim)]">
                         选择具体大模型（2026 国产主力 + 海外旗舰）
                       </span>
                       <button
@@ -494,7 +499,7 @@ export function PlazaClient({ works }: { works: WorkItem[] }) {
                           setModelFilter("all");
                           setOpenMenu(null);
                         }}
-                        className="rounded-md border border-[var(--border)] bg-white px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-[var(--surface-alt)]"
+                        className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-alt)]"
                       >
                         查看全部模型
                       </button>
@@ -502,8 +507,8 @@ export function PlazaClient({ works }: { works: WorkItem[] }) {
 
                     <div>
                       <div className="mb-2.5 flex items-center gap-2">
-                        <span className="text-xs font-bold text-zinc-900">国产大模型</span>
-                        <span className="rounded bg-[var(--surface-alt)] px-1.5 py-0.5 text-[10px] font-medium text-zinc-500">
+                        <span className="text-xs font-bold text-[var(--text)]">国产大模型</span>
+                        <span className="rounded bg-[var(--surface-alt)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--dim)]">
                           带眼睛图标支持视觉
                         </span>
                       </div>
@@ -511,9 +516,9 @@ export function PlazaClient({ works }: { works: WorkItem[] }) {
                         {domesticModels.map((grp) => (
                           <div
                             key={grp.vendor}
-                            className="rounded-xl border border-[var(--border)] bg-[#fafafa] p-3"
+                            className="rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-3"
                           >
-                            <div className="text-xs font-bold text-zinc-800">{grp.vendor}</div>
+                            <div className="text-xs font-bold text-[var(--text)]">{grp.vendor}</div>
                             <div className="mt-2 flex flex-wrap gap-1.5">
                               {grp.items.map((m) => {
                                 const active = modelFilter === m.name;
@@ -528,8 +533,8 @@ export function PlazaClient({ works }: { works: WorkItem[] }) {
                                     }}
                                     className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
                                       active
-                                        ? "border-zinc-900 bg-zinc-900 text-white"
-                                        : "border-[var(--border)] bg-white text-zinc-700 hover:border-zinc-400 hover:text-zinc-900"
+                                        ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]"
+                                        : "border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--brand)] hover:text-[var(--text)]"
                                     }`}
                                   >
                                     <span>{m.name}</span>
@@ -546,14 +551,14 @@ export function PlazaClient({ works }: { works: WorkItem[] }) {
                     </div>
 
                     <div>
-                      <div className="mb-2.5 text-xs font-bold text-zinc-900">海外大模型</div>
+                      <div className="mb-2.5 text-xs font-bold text-[var(--text)]">海外大模型</div>
                       <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
                         {globalModels.map((grp) => (
                           <div
                             key={grp.vendor}
-                            className="rounded-xl border border-[var(--border)] bg-[#fafafa] p-3"
+                            className="rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-3"
                           >
-                            <div className="text-xs font-bold text-zinc-800">{grp.vendor}</div>
+                            <div className="text-xs font-bold text-[var(--text)]">{grp.vendor}</div>
                             <div className="mt-2 flex flex-wrap gap-1.5">
                               {grp.items.map((m) => {
                                 const active = modelFilter === m.name;
@@ -568,8 +573,8 @@ export function PlazaClient({ works }: { works: WorkItem[] }) {
                                     }}
                                     className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
                                       active
-                                        ? "border-zinc-900 bg-zinc-900 text-white"
-                                        : "border-[var(--border)] bg-white text-zinc-700 hover:border-zinc-400 hover:text-zinc-900"
+                                        ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]"
+                                        : "border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--brand)] hover:text-[var(--text)]"
                                     }`}
                                   >
                                     <span>{m.name}</span>
@@ -597,8 +602,8 @@ export function PlazaClient({ works }: { works: WorkItem[] }) {
                       }}
                       className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
                         typeFilter === "all"
-                          ? "border-zinc-900 bg-zinc-900 text-white"
-                          : "border-[var(--border)] bg-white text-zinc-700 hover:border-zinc-400"
+                          ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]"
+                          : "border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--brand)]"
                       }`}
                     >
                       全部形态
@@ -613,8 +618,8 @@ export function PlazaClient({ works }: { works: WorkItem[] }) {
                         }}
                         className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
                           typeFilter === opt.key
-                            ? "border-zinc-900 bg-zinc-900 text-white"
-                            : "border-[var(--border)] bg-white text-zinc-700 hover:border-zinc-400"
+                            ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]"
+                            : "border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--brand)]"
                         }`}
                       >
                         {opt.label}
@@ -633,8 +638,8 @@ export function PlazaClient({ works }: { works: WorkItem[] }) {
                       }}
                       className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
                         sceneFilter === "all"
-                          ? "border-zinc-900 bg-zinc-900 text-white"
-                          : "border-[var(--border)] bg-white text-zinc-700 hover:border-zinc-400"
+                          ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]"
+                          : "border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--brand)]"
                       }`}
                     >
                       全部场景
@@ -649,8 +654,8 @@ export function PlazaClient({ works }: { works: WorkItem[] }) {
                         }}
                         className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
                           sceneFilter === s
-                            ? "border-zinc-900 bg-zinc-900 text-white"
-                            : "border-[var(--border)] bg-white text-zinc-700 hover:border-zinc-400"
+                            ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]"
+                            : "border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] hover:border-[var(--brand)]"
                         }`}
                       >
                         {s}
@@ -679,11 +684,11 @@ export function PlazaClient({ works }: { works: WorkItem[] }) {
               ))}
             </div>
           ) : hasActiveFilters ? (
-            <div className="rounded-[var(--radius)] border border-dashed border-[var(--border-strong)] bg-white px-6 py-16 text-center">
-              <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] text-zinc-700">
+            <div className="shadow-card rounded-[var(--radius)] border border-dashed border-[var(--border-strong)] bg-[var(--surface)] px-6 py-16 text-center">
+              <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] text-[var(--text)]">
                 <Search className="h-5 w-5" aria-hidden />
               </div>
-              <h2 className="mt-4 text-base font-bold text-zinc-900">
+              <h2 className="mt-4 text-base font-bold text-[var(--text)]">
                 暂时还没有「{activeSummaryLabel}」相关的已上架作品
               </h2>
               <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-[var(--dim)]">
@@ -692,7 +697,7 @@ export function PlazaClient({ works }: { works: WorkItem[] }) {
               <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
                 <Link
                   href="/submit"
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-hover)]"
+                  className="hover-shadow-brand inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-hover)]"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden />
                   投稿这个组合的作品
@@ -700,18 +705,18 @@ export function PlazaClient({ works }: { works: WorkItem[] }) {
                 <button
                   type="button"
                   onClick={resetAllFilters}
-                  className="rounded-lg border border-[var(--border)] bg-white px-4 py-2 text-xs font-medium text-zinc-700 hover:bg-[var(--surface-alt)]"
+                  className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-alt)]"
                 >
                   重置全部筛选
                 </button>
               </div>
             </div>
           ) : (
-            <div className="rounded-[var(--radius)] border border-dashed border-[var(--border-strong)] bg-white px-6 py-16 text-center">
-              <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] text-zinc-800">
+            <div className="shadow-card rounded-[var(--radius)] border border-dashed border-[var(--border-strong)] bg-[var(--surface)] px-6 py-16 text-center">
+              <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] text-[var(--brand)]">
                 <Sparkles className="h-5 w-5" aria-hidden />
               </div>
-              <h2 className="mt-4 text-lg font-bold tracking-tight text-zinc-900">
+              <h2 className="mt-4 text-lg font-bold tracking-tight text-[var(--text)]">
                 第一批真实作品正在征集中
               </h2>
               <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[var(--dim)]">
@@ -720,14 +725,14 @@ export function PlazaClient({ works }: { works: WorkItem[] }) {
               <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
                 <Link
                   href="/submit"
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-[var(--accent-ink)] transition-colors hover:bg-[var(--accent-hover)]"
+                  className="hover-shadow-brand inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-[var(--accent-ink)] transition-all hover:bg-[var(--accent-hover)]"
                 >
                   <Plus className="h-4 w-4" aria-hidden />
                   投稿我的第一个作品
                 </Link>
                 <Link
                   href="/collections"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-white px-4 py-2.5 text-sm font-medium text-zinc-700 transition-colors hover:bg-[var(--surface-alt)]"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-alt)]"
                 >
                   查看我的本地草稿
                 </Link>

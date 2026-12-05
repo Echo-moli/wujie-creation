@@ -93,18 +93,18 @@ export function ExperienceStage({
     work.health && (work.health.status === "degraded" || work.health.status === "expired");
 
   return (
-    <section className="flex h-full flex-col overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[#fafafa] px-3.5 py-2.5">
+    <section className="flex h-full flex-col overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] shadow-card">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface-subtle)] px-3.5 py-2.5">
         <div className="flex items-center gap-2">
           <Link
             href="/explore"
-            className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-white px-2.5 py-1 text-xs font-semibold text-zinc-700 transition-colors hover:bg-[var(--surface-alt)] hover:text-zinc-900"
+            className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-alt)] hover:text-[var(--text)]"
           >
             <ChevronLeft className="h-3.5 w-3.5" aria-hidden />
             返回广场
           </Link>
 
-          <span className="hidden items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-medium text-amber-800 sm:inline-flex">
+          <span className="hidden items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-medium text-amber-800 dark:border-amber-400/30 dark:bg-amber-500/15 dark:text-amber-300 sm:inline-flex">
             <ShieldAlert className="h-3 w-3 shrink-0 text-amber-600" aria-hidden />
             作者自有页面，请勿输入账号密码或隐私信息
           </span>
@@ -122,8 +122,8 @@ export function ExperienceStage({
                       aria-label="电脑宽屏视图"
                       className={`rounded-md p-1.5 text-xs transition-colors ${
                         viewport === "desktop"
-                          ? "bg-zinc-900 text-white shadow-xs"
-                          : "text-zinc-500 hover:text-zinc-900"
+                          ? "bg-[var(--accent)] text-[var(--accent-ink)] shadow-xs"
+                          : "text-[var(--dim)] hover:text-[var(--text)]"
                       }`}
                     >
                       <Monitor className="h-3.5 w-3.5" />
@@ -134,8 +134,8 @@ export function ExperienceStage({
                       aria-label="手机框视图"
                       className={`rounded-md p-1.5 text-xs transition-colors ${
                         viewport === "mobile"
-                          ? "bg-zinc-900 text-white shadow-xs"
-                          : "text-zinc-500 hover:text-zinc-900"
+                          ? "bg-[var(--accent)] text-[var(--accent-ink)] shadow-xs"
+                          : "text-[var(--dim)] hover:text-[var(--text)]"
                       }`}
                     >
                       <Smartphone className="h-3.5 w-3.5" />
@@ -146,7 +146,7 @@ export function ExperienceStage({
                     type="button"
                     onClick={() => setReloadNonce((n) => n + 1)}
                     aria-label="刷新体验画面"
-                    className="rounded-lg border border-[var(--border)] bg-white p-1.5 text-zinc-500 transition-colors hover:bg-[var(--surface-alt)] hover:text-zinc-900"
+                    className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-1.5 text-[var(--dim)] transition-colors hover:bg-[var(--surface-alt)] hover:text-[var(--text)]"
                   >
                     <RotateCw className="h-3.5 w-3.5" />
                   </button>
@@ -157,7 +157,7 @@ export function ExperienceStage({
                 href={embedUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-white px-2.5 py-1.5 text-xs font-semibold text-zinc-800 transition-colors hover:border-zinc-400"
+                className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-xs font-semibold text-[var(--text)] transition-colors hover:border-[var(--brand)]"
               >
                 新窗口打开
                 <ExternalLink className="h-3 w-3" aria-hidden />
@@ -168,7 +168,7 @@ export function ExperienceStage({
       </div>
 
       {showHealthWarning ? (
-        <div className="flex items-center gap-2 border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-800">
+        <div className="flex items-center gap-2 border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs text-amber-800 dark:border-amber-400/30 dark:bg-amber-500/15 dark:text-amber-300">
           <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" aria-hidden />
           <span>
             {work.health?.status === "expired"
@@ -178,15 +178,15 @@ export function ExperienceStage({
         </div>
       ) : null}
 
-      <div className="bg-dot-grid relative flex min-h-[460px] flex-1 flex-col items-center justify-center bg-[#f4f4f5] p-4 lg:min-h-[600px]">
+      <div className="bg-dot-grid relative flex min-h-[460px] flex-1 flex-col items-center justify-center bg-[var(--surface-alt)] p-4 lg:min-h-[600px]">
         {work.type === "miniprogram" ? (
-          <div className="flex w-full max-w-md flex-col items-center rounded-2xl border border-[var(--border)] bg-white p-6 text-center shadow-sm">
-            <div className="inline-flex items-center gap-1.5 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800">
+          <div className="flex w-full max-w-md flex-col items-center rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 text-center shadow-sm">
+            <div className="inline-flex items-center gap-1.5 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800 dark:border-emerald-400/30 dark:bg-emerald-500/15 dark:text-emerald-300">
               <QrCode className="h-3.5 w-3.5" aria-hidden />
               微信小程序体验入口
             </div>
 
-            <h2 className="mt-3 text-xl font-bold text-zinc-900">{work.title}</h2>
+            <h2 className="mt-3 text-xl font-bold text-[var(--text)]">{work.title}</h2>
             <p className="mt-1.5 text-sm text-[var(--dim)]">
               {isWeChatBrowser
                 ? "检测到你正在微信里浏览，长按下方小程序码即可直接打开。"
@@ -204,22 +204,22 @@ export function ExperienceStage({
                 />
               </div>
             ) : (
-              <div className="mt-5 rounded-xl border border-dashed border-[var(--border-strong)] bg-[#fafafa] px-5 py-6 text-xs text-[var(--dim)]">
+              <div className="mt-5 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--surface-subtle)] px-5 py-6 text-xs text-[var(--dim)]">
                 作者暂未上传官方小程序码图片，请使用下方微信口令打开。
               </div>
             )}
 
             {work.links.wxCommand ? (
-              <div className="mt-4 w-full rounded-xl border border-[var(--border)] bg-[#fafafa] px-3 py-2.5 text-left">
+              <div className="mt-4 w-full rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-2.5 text-left">
                 <div className="text-[11px] font-medium text-[var(--dim)]">
                   微信口令（粘贴到「文件传输助手」或任意聊天框点击即可）
                 </div>
                 <div className="mt-1.5 flex items-center justify-between gap-2">
-                  <code className="truncate font-mono text-xs text-zinc-900">{work.links.wxCommand}</code>
+                  <code className="truncate font-mono text-xs text-[var(--text)]">{work.links.wxCommand}</code>
                   <button
                     type="button"
                     onClick={handleCopyWxOnly}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[var(--border)] bg-white px-2.5 py-1 text-xs font-semibold text-zinc-800 hover:bg-[var(--surface-alt)]"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs font-semibold text-[var(--text)] hover:bg-[var(--surface-alt)]"
                   >
                     {copiedWx ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
                     {copiedWx ? "已复制" : "复制"}
@@ -232,7 +232,7 @@ export function ExperienceStage({
               <button
                 type="button"
                 onClick={handleWeChatLaunch}
-                className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-zinc-800"
+                className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-[var(--accent-ink)] transition-colors hover:bg-[var(--accent-hover)]"
               >
                 <Smartphone className="h-4 w-4" aria-hidden />
                 复制口令并去微信打开
@@ -246,8 +246,8 @@ export function ExperienceStage({
             ) : null}
 
             {wxReturnPrompt ? (
-              <div className="mt-4 w-full rounded-xl border border-[var(--border)] bg-[#fafafa] p-3.5 text-left">
-                <div className="flex items-center gap-1.5 text-sm font-bold text-zinc-900">
+              <div className="mt-4 w-full rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-3.5 text-left">
+                <div className="flex items-center gap-1.5 text-sm font-bold text-[var(--text)]">
                   <Sparkles className="h-4 w-4" aria-hidden />
                   刚刚体验完了吗？
                 </div>
@@ -261,14 +261,14 @@ export function ExperienceStage({
                       onLikeFromReturn();
                       setWxReturnPrompt(false);
                     }}
-                    className="rounded-lg bg-zinc-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-zinc-800"
+                    className="rounded-lg bg-[var(--accent)] px-3.5 py-1.5 text-xs font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-hover)]"
                   >
                     给作品点个赞
                   </button>
                   {nextSlug ? (
                     <Link
                       href={`/work/${nextSlug}`}
-                      className="rounded-lg border border-[var(--border)] bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-700 hover:bg-[var(--surface-alt)]"
+                      className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-secondary)] hover:bg-[var(--surface-alt)]"
                     >
                       继续逛下一个
                     </Link>
@@ -281,8 +281,8 @@ export function ExperienceStage({
           <div
             className={
               viewport === "mobile"
-                ? "relative h-[580px] w-[340px] max-w-full overflow-hidden rounded-[34px] border-[8px] border-zinc-900 bg-white shadow-xl"
-                : "h-full min-h-[480px] w-full overflow-hidden rounded-xl border border-[var(--border)] bg-white shadow-sm lg:min-h-[600px]"
+                ? "relative h-[580px] w-[340px] max-w-full overflow-hidden rounded-[34px] border-[8px] border-[#0F172A] dark:border-slate-700 bg-[var(--surface)] shadow-xl"
+                : "h-full min-h-[480px] w-full overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-sm lg:min-h-[600px]"
             }
           >
             <iframe
@@ -295,17 +295,17 @@ export function ExperienceStage({
             />
           </div>
         ) : embedUrl ? (
-          <div className="flex w-full max-w-md flex-col items-center rounded-2xl border border-[var(--border)] bg-white p-6 text-center shadow-sm">
+          <div className="flex w-full max-w-md flex-col items-center rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 text-center shadow-sm">
             {safeCoverUrl ? (
               <div className="relative mb-4 aspect-[16/10] w-full overflow-hidden rounded-xl border border-[var(--border)]">
                 <Image src={safeCoverUrl} alt={work.title} fill className="object-cover" />
               </div>
             ) : (
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] text-zinc-800">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] text-[var(--text)]">
                 <ExternalLink className="h-5 w-5" aria-hidden />
               </div>
             )}
-            <h2 className="mt-3 text-lg font-bold text-zinc-900">{work.title}</h2>
+            <h2 className="mt-3 text-lg font-bold text-[var(--text)]">{work.title}</h2>
             <p className="mt-1.5 text-sm text-[var(--dim)]">
               该作品网站设置了安全限制，无法在页内小窗直接打开。点击下方按钮在新标签页畅玩体验：
             </p>
@@ -313,7 +313,7 @@ export function ExperienceStage({
               href={embedUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-5 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-zinc-800"
+              className="mt-5 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-[var(--accent-ink)] transition-colors hover:bg-[var(--accent-hover)]"
             >
               在新窗口打开体验
               <ExternalLink className="h-4 w-4" aria-hidden />
@@ -321,24 +321,24 @@ export function ExperienceStage({
             <button
               type="button"
               onClick={() => setForceEmbed(true)}
-              className="mt-3 text-xs text-[var(--dim)] underline underline-offset-2 hover:text-zinc-900"
+              className="mt-3 text-xs text-[var(--dim)] underline underline-offset-2 hover:text-[var(--text)]"
             >
               仍尝试在页内加载
             </button>
           </div>
         ) : (
-          <div className="flex max-w-md flex-col items-center rounded-2xl border border-[var(--border)] bg-white p-6 text-center shadow-sm">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] text-zinc-800">
+          <div className="flex max-w-md flex-col items-center rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 text-center shadow-sm">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] text-[var(--text)]">
               <Puzzle className="h-5 w-5" aria-hidden />
             </div>
-            <h2 className="mt-3 text-lg font-bold text-zinc-900">{work.title}</h2>
+            <h2 className="mt-3 text-lg font-bold text-[var(--text)]">{work.title}</h2>
             <p className="mt-1.5 text-sm text-[var(--dim)]">该作品需要前往对应应用商店安装体验。</p>
             {safeStoreUrl ? (
               <a
                 href={safeStoreUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-5 inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-zinc-800"
+                className="mt-5 inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-[var(--accent-ink)] transition-colors hover:bg-[var(--accent-hover)]"
               >
                 前往商店安装
                 <ExternalLink className="h-4 w-4" aria-hidden />
@@ -350,8 +350,8 @@ export function ExperienceStage({
 
       {(work.type === "app" || work.type === "extension") &&
         (safeIosUrl || safeAndroidUrl || safeStoreUrl) && (
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] bg-[#fafafa] px-4 py-2.5 text-xs">
-            <span className="font-semibold text-zinc-600">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-2.5 text-xs">
+            <span className="font-semibold text-[var(--dim)]">
               {work.type === "app" ? "下载到手机体验：" : "浏览器扩展安装入口："}
             </span>
             <div className="flex flex-wrap items-center gap-2">
@@ -362,8 +362,8 @@ export function ExperienceStage({
                   rel="noopener noreferrer"
                   className={`inline-flex items-center gap-1 rounded-lg border px-3 py-1 font-semibold transition-colors ${
                     visitorOs === "ios"
-                      ? "border-zinc-900 bg-zinc-900 text-white"
-                      : "border-[var(--border)] bg-white text-zinc-800 hover:border-zinc-400"
+                      ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]"
+                      : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:border-[var(--brand)]"
                   }`}
                 >
                   {work.links.isTestFlight ? "苹果 TestFlight（名额有限）" : "苹果 App Store"}
@@ -378,8 +378,8 @@ export function ExperienceStage({
                   rel="noopener noreferrer"
                   className={`inline-flex items-center gap-1 rounded-lg border px-3 py-1 font-semibold transition-colors ${
                     visitorOs === "android"
-                      ? "border-zinc-900 bg-zinc-900 text-white"
-                      : "border-[var(--border)] bg-white text-zinc-800 hover:border-zinc-400"
+                      ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]"
+                      : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:border-[var(--brand)]"
                   }`}
                 >
                   安卓端下载
@@ -392,7 +392,7 @@ export function ExperienceStage({
                   href={safeStoreUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-lg bg-zinc-900 px-3 py-1 font-semibold text-white hover:bg-zinc-800"
+                  className="inline-flex items-center gap-1 rounded-lg bg-[var(--accent)] px-3 py-1 font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-hover)]"
                 >
                   前往浏览器商店
                   <ExternalLink className="h-3 w-3" aria-hidden />

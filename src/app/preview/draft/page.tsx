@@ -33,11 +33,11 @@ function DraftPreviewInner() {
       <div className="flex min-h-screen flex-col bg-[var(--bg)] text-[var(--text)]">
         <SubPageHeader badge="本地草稿预览" />
         <main className="mx-auto flex w-full max-w-lg flex-1 flex-col items-center justify-center px-4 py-16 text-center">
-          <div className="rounded-[var(--radius)] border border-[var(--border)] bg-white p-8 shadow-xs">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 text-amber-600">
+          <div className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-8 shadow-xs">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 text-amber-600 dark:border-amber-400/30 dark:bg-amber-500/15 dark:text-amber-300">
               <FileWarning className="h-6 w-6" />
             </div>
-            <h1 className="mt-4 text-lg font-bold text-zinc-900">没有找到这份本地草稿</h1>
+            <h1 className="mt-4 text-lg font-bold text-[var(--text)]">没有找到这份本地草稿</h1>
             <p className="mt-2 text-xs leading-relaxed text-[var(--dim)]">
               草稿只保存在你刚才编辑的这台设备浏览器里。如果你换了设备，可以重新去投稿工坊整理。
             </p>
@@ -50,7 +50,7 @@ function DraftPreviewInner() {
               </Link>
               <Link
                 href="/explore"
-                className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-white px-4 py-2 text-xs font-medium text-zinc-700 hover:bg-[var(--surface-alt)]"
+                className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--surface-alt)]"
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
                 返回广场
