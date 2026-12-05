@@ -43,4 +43,12 @@ describe("works dataset & repository integrity", () => {
     expect(resolved.startsWith(`${existingSlug}-draft-`)).toBe(true);
     expect(resolveUniqueDraftSlug("brand-new-vibe-work")).toBe("brand-new-vibe-work");
   });
+
+  it("attaches health report entries to every built-in work", () => {
+    for (const w of works) {
+      expect(w.health).toBeDefined();
+      expect(["healthy", "degraded", "expired"]).toContain(w.health?.status);
+      expect(w.health?.checkedAt).toBeTruthy();
+    }
+  });
 });
