@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "无界造物 WUJIE — AI 应用作品体验与提示词复现平台",
+  title: "无界造物 WUJIE — 可运行的 AI 应用广场与提示词配方",
   description:
-    "收录可在线体验的 AI 应用作品与完整复现配方，支持按 Agent 工具、大模型版本、应用形态与使用场景检索。",
+    "收录可直接运行的网页、小程序、App 与桌面工具。按 Agent 工具与模型版本交叉检索，替换几个参数，就能复现出你的版本。",
   icons: { icon: "/icon.webp" },
 };
 

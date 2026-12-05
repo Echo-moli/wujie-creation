@@ -27,7 +27,7 @@ export function BrandLogo({ compact = false }: { compact?: boolean }) {
         </div>
         {!compact ? (
           <div className="hidden text-[11px] text-[var(--dim)] sm:block">
-            AI 应用体验与复现平台
+            AI 应用与提示词配方库
           </div>
         ) : null}
       </div>
@@ -100,7 +100,7 @@ export function SiteFooter() {
   return (
     <footer className="mt-auto border-t border-[var(--border)] bg-[var(--surface)] py-6 text-xs text-[var(--dim)]">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4">
-        <p>© 2026 无界造物 WUJIE · 配方内容默认遵循 CC BY 4.0 协议开放共享</p>
+        <p>© 2026 无界造物 WUJIE · 配方内容遵循 CC BY 4.0 协议开放共享</p>
         <div className="flex flex-wrap items-center gap-5">
           <Link href="/" className="transition-colors hover:text-[var(--text)]">
             首页

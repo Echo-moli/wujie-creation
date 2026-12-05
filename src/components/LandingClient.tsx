@@ -52,9 +52,9 @@ interface LandingProps {
 
 const DEMO_STACKS = [
   { agent: "Trae", model: "DeepSeek-V4-Pro", tag: "国内直连" },
-  { agent: "Cursor / Grok Build", model: "Kimi-K3", tag: "前端能力" },
+  { agent: "Cursor / Grok Build", model: "Kimi-K3", tag: "前端强项" },
   { agent: "Antigravity", model: "Gemini 4 Neon", tag: "原生多模态" },
-  { agent: "Claude Code", model: "Claude Opus 5.5", tag: "工程能力" },
+  { agent: "Claude Code", model: "Claude Opus 5.5", tag: "复杂工程" },
 ] as const;
 
 const DEMO_PRESETS = [
@@ -74,7 +74,7 @@ const DEMO_PRESETS = [
     metric: 5,
     unit: "/ 8 杯",
     sub: "数据保存于本地浏览器",
-    actionLabel: "+1 记录",
+    actionLabel: "+1 杯",
   },
   {
     key: "payday",
@@ -92,22 +92,22 @@ const STEP_ITEMS = [
     id: 0,
     step: "01",
     icon: PlayCircle,
-    title: "在线体验作品",
-    desc: "网页应用支持桌面与移动端视图切换，小程序提供官方入口与口令，无需配置本地环境。",
+    title: "直接在线试玩",
+    desc: "网页支持桌面与手机视图切换，小程序附带官方入口与口令，免配置开箱即用。",
   },
   {
     id: 1,
     step: "02",
     icon: Wand2,
-    title: "替换参数复现",
-    desc: "自定义提示词中的变量参数，一键复制完整步骤或导出 Markdown 文档。",
+    title: "改词带走配方",
+    desc: "替换提示词里的关键参数，一键复制或导出 Markdown 教程。",
   },
   {
     id: 2,
     step: "03",
     icon: Upload,
     title: "自动脱敏提交",
-    desc: "粘贴对话记录，系统在整理前自动过滤密钥、手机号与邮箱，快速生成结构化展示页。",
+    desc: "贴入对话记录，自动抹除密钥、手机号与邮箱，直接生成作品页。",
   },
 ] as const;
 
@@ -466,7 +466,7 @@ export function LandingClient({
   ];
   const palette = ACCENT_PALETTES[simAccentIdx % ACCENT_PALETTES.length];
 
-  const resolvedDemoPrompt = `使用 ${currentStack.agent} 搭配 ${currentStack.model} 构建「${displayTheme}」网页应用：采用简洁卡片布局，支持浏览器本地持久化存储，并适配桌面端与移动端视图。`;
+  const resolvedDemoPrompt = `用 ${currentStack.agent} + ${currentStack.model} 做一个「${displayTheme}」网页：极简卡片风，数据存在浏览器本地，兼容手机和电脑排版。`;
 
   async function handleCopyDemoPrompt() {
     try {
@@ -582,21 +582,21 @@ export function LandingClient({
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
                 </span>
-                <span>无界造物 WUJIE · AI 应用体验与复现平台</span>
+                <span>开放投稿中 · 已接入 {agentCount}+ Agent 与 {modelCount}+ 主流模型</span>
               </div>
 
               <h1 className="mt-5 text-3xl font-bold tracking-tight text-[var(--text)] sm:text-4xl lg:text-[46px] lg:leading-[1.16]">
-                在线体验真实 AI 作品，
+                在线试玩真实 AI 作品，
                 <br />
-                一键复用
+                带走
                 <span className="text-tech-gradient">完整提示词配方</span>
               </h1>
 
               <p className="mt-4 max-w-xl text-sm leading-relaxed text-[var(--dim)] sm:text-base">
-                收录可运行的网页应用、微信小程序、移动端 App 及桌面工具。支持按{" "}
+                收录可直接运行的网页、小程序、App 与桌面工具。按{" "}
                 <strong className="font-semibold text-[var(--text)]">Agent 工具</strong> 与{" "}
-                <strong className="font-semibold text-[var(--text)]">大模型版本</strong>{" "}
-                交叉检索，自定义参数即可快速复现。
+                <strong className="font-semibold text-[var(--text)]">模型版本</strong>{" "}
+                交叉检索，替换几个参数，就能复现出你的版本。
               </p>
 
               <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -609,7 +609,7 @@ export function LandingClient({
                     aria-hidden
                   />
                   <Compass className="relative h-4 w-4" aria-hidden />
-                  <span className="relative">浏览作品广场</span>
+                  <span className="relative">浏览广场</span>
                   <ArrowRight
                     className="relative h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
                     aria-hidden
@@ -630,19 +630,19 @@ export function LandingClient({
                   <div className="text-lg font-bold tracking-tight text-[var(--text)] tabular-nums">
                     <CountUp target={agentCount} suffix="+" />
                   </div>
-                  <div className="text-[11px] text-[var(--dim)]">支持的 Agent 工具</div>
+                  <div className="text-[11px] text-[var(--dim)]">Agent 工具</div>
                 </div>
                 <div className="shadow-card hover-shadow-card rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 transition-all hover:-translate-y-0.5">
                   <div className="text-lg font-bold tracking-tight text-[var(--text)] tabular-nums">
                     <CountUp target={modelCount} suffix="+" />
                   </div>
-                  <div className="text-[11px] text-[var(--dim)]">收录的大模型版本</div>
+                  <div className="text-[11px] text-[var(--dim)]">大模型版本</div>
                 </div>
                 <div className="shadow-card hover-shadow-card rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 transition-all hover:-translate-y-0.5">
                   <div className="text-lg font-bold tracking-tight text-[var(--text)] tabular-nums">
                     <CountUp target={workTypeCount} suffix=" 类" />
                   </div>
-                  <div className="text-[11px] text-[var(--dim)]">应用运行形态</div>
+                  <div className="text-[11px] text-[var(--dim)]">运行形态</div>
                 </div>
               </div>
             </div>
@@ -680,13 +680,13 @@ export function LandingClient({
                         }`}
                         aria-hidden
                       />
-                      <span>{isCompiling ? "正在更新预览…" : "配方变量实时预览"}</span>
+                      <span>{isCompiling ? "更新中…" : "实时配方预览"}</span>
                     </div>
                     <Link
                       href={`/explore?agent=${encodeURIComponent(currentStack.agent)}&model=${encodeURIComponent(currentStack.model)}`}
                       className="text-[11px] font-semibold text-[var(--dim)] transition-colors hover:text-[var(--text)]"
                     >
-                      查看相关作品 →
+                      查看同款作品 →
                     </Link>
                   </div>
 
@@ -694,7 +694,7 @@ export function LandingClient({
                     {/* Stack Switcher */}
                     <div>
                       <div className="flex items-center justify-between text-[11px] font-semibold text-[var(--dim)]">
-                        <span>1. 选择开发工具与模型</span>
+                        <span>1. 选择工具与模型</span>
                         <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-700 dark:bg-sky-500/15 dark:text-sky-300">
                           {currentStack.tag}
                         </span>
@@ -731,7 +731,7 @@ export function LandingClient({
                     <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-3.5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
-                          2. 自定义参数{" "}
+                          2. 替换变量{" "}
                           <code className="rounded bg-amber-100 px-1 py-0.5 font-mono text-amber-900 dark:bg-amber-400/20 dark:text-amber-300">
                             {"{{主题}}"}
                           </code>
@@ -765,13 +765,13 @@ export function LandingClient({
                       />
 
                       <div className="mt-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">
-                        使用 <span className="font-semibold text-[var(--text)]">{currentStack.agent}</span>{" "}
-                        搭配 <span className="font-semibold text-[var(--text)]">{currentStack.model}</span>{" "}
-                        构建「
+                        用 <span className="font-semibold text-[var(--text)]">{currentStack.agent}</span>{" "}
+                        + <span className="font-semibold text-[var(--text)]">{currentStack.model}</span>{" "}
+                        做一个「
                         <mark className="rounded bg-amber-100 px-1 py-0.5 font-semibold text-amber-950 dark:bg-amber-400/20 dark:text-amber-200">
                           {displayTheme}
                         </mark>
-                        」网页应用：采用简洁卡片布局，支持浏览器本地持久化存储，并适配桌面端与移动端视图。
+                        」网页：极简卡片风，数据存在浏览器本地，兼容手机和电脑排版。
                       </div>
                     </div>
 
@@ -805,7 +805,7 @@ export function LandingClient({
                               className={`inline-flex shrink-0 items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-semibold ${palette.pill}`}
                             >
                               <Droplets className="h-3 w-3" aria-hidden />
-                              交互预览
+                              实时效果
                             </span>
                             <span className="truncate text-xs font-bold text-[var(--text)]">
                               {displayTheme}
@@ -813,7 +813,7 @@ export function LandingClient({
                             {isGoalReached ? (
                               <span className="animate-pop-in inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:border-emerald-400/30 dark:bg-emerald-500/15 dark:text-emerald-300">
                                 <Check className="h-2.5 w-2.5" aria-hidden />
-                                目标已达成
+                                今日已达标
                               </span>
                             ) : null}
                           </div>
@@ -823,7 +823,7 @@ export function LandingClient({
                             onClick={handleMiniWidgetAction}
                             className="shrink-0 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-[11px] font-semibold text-[var(--text)] transition-all hover:border-[var(--brand)] active:scale-95"
                           >
-                            {isGoalReached ? "重新计数" : currentPreset.actionLabel}
+                            {isGoalReached ? "重置" : currentPreset.actionLabel}
                           </button>
                         </div>
 
@@ -839,8 +839,8 @@ export function LandingClient({
                           <span className="text-[11px] text-[var(--dim)]">
                             {presetKey === "water"
                               ? isGoalReached
-                                ? "已完成 100% · 今日目标达成"
-                                : `当前进度 ${barPercent}% · 支持本地存储`
+                                ? "今日已达标 · 进度 100%"
+                                : `进度 ${barPercent}% · 数据存本地`
                               : currentPreset.sub}
                           </span>
                         </div>
@@ -866,7 +866,7 @@ export function LandingClient({
 
                         <div className="mt-3 flex items-center justify-between border-t border-[var(--border)] pt-2.5">
                           <span className="text-[11px] text-[var(--dim)]">
-                            详情页支持变量替换与多步配方导出
+                            详情页支持修改变量与导出多步配方
                           </span>
                           <button
                             type="button"
@@ -904,14 +904,14 @@ export function LandingClient({
               </span>
               <span className="h-3.5 w-px bg-[var(--border)]" aria-hidden />
               <span className="text-sm font-bold text-[var(--text)]">
-                按开发工具与大模型版本快速筛选，点击直达对应列表
+                点击任意工具或模型，直达对应作品列表
               </span>
             </div>
             <Link
               href="/explore"
               className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--dim)] transition-colors hover:text-[var(--text)]"
             >
-              查看完整筛选
+              全部筛选
               <ArrowRight className="h-3.5 w-3.5" aria-hidden />
             </Link>
           </div>
@@ -1006,10 +1006,10 @@ export function LandingClient({
                 WORKFLOW
               </div>
               <h2 className="mt-1 text-2xl font-bold tracking-tight text-[var(--text)] sm:text-3xl">
-                从体验到复现，三步完成
+                从试玩到复现，只需三步
               </h2>
               <p className="mt-1.5 text-sm text-[var(--dim)]">
-                支持自动演示与手动切换，直观查看在线运行、参数复现与脱敏提交流程。
+                点选左侧步骤，预览在线运行、改词复现与隐私脱敏流程。
               </p>
             </div>
 
@@ -1020,12 +1020,12 @@ export function LandingClient({
                 className="shadow-card inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--brand)] hover:text-[var(--text)]"
               >
                 <Play className="h-3 w-3" aria-hidden />
-                恢复自动轮播
+                恢复演示
               </button>
             ) : (
               <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-[11px] font-medium text-[var(--dim)]">
                 <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--brand)]" aria-hidden />
-                自动轮播中
+                自动演示中
               </span>
             )}
           </div>
@@ -1114,7 +1114,7 @@ export function LandingClient({
                   <div className="flex h-full flex-col">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="shadow-card rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs font-semibold text-[var(--text)]">
-                        多端视图实时预览
+                        桌面 / 手机双端预览
                       </span>
                       <div className="inline-flex rounded-lg border border-[var(--border)] bg-[var(--surface)] p-0.5">
                         <button
@@ -1130,7 +1130,7 @@ export function LandingClient({
                           }`}
                         >
                           <Monitor className="h-3.5 w-3.5" aria-hidden />
-                          桌面视图
+                          桌面端
                         </button>
                         <button
                           type="button"
@@ -1145,7 +1145,7 @@ export function LandingClient({
                           }`}
                         >
                           <Smartphone className="h-3.5 w-3.5" aria-hidden />
-                          移动视图
+                          移动端
                         </button>
                       </div>
                     </div>
@@ -1223,7 +1223,7 @@ export function LandingClient({
                   <div className="flex h-full flex-col justify-between gap-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="shadow-card rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-xs font-semibold text-[var(--text)]">
-                        变量替换与步骤导出
+                        变量替换与导出
                       </span>
                       <button
                         type="button"
@@ -1249,10 +1249,10 @@ export function LandingClient({
                           <span className="rounded bg-[var(--surface-alt)] px-2 py-0.5 font-semibold text-[var(--text-secondary)]">
                             步骤 01
                           </span>
-                          <span className="font-bold text-[var(--text)]">初始化页面结构与本地存储</span>
+                          <span className="font-bold text-[var(--text)]">搭建页面结构与本地存储</span>
                         </div>
                         <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">
-                          构建「
+                          做一个「
                           <mark className="rounded bg-amber-100 px-1 py-0.5 font-semibold text-amber-950 dark:bg-amber-400/20 dark:text-amber-200">
                             {displayTheme}
                           </mark>
@@ -1264,7 +1264,7 @@ export function LandingClient({
                           <span className="rounded bg-[var(--surface-alt)] px-2 py-0.5 font-semibold text-[var(--text-secondary)]">
                             步骤 02
                           </span>
-                          <span className="font-bold text-[var(--text)]">响应式排版与交互细节优化</span>
+                          <span className="font-bold text-[var(--text)]">适配移动端与交互细节</span>
                         </div>
                         <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">
                           为状态变更补充平滑过渡动效，并确保移动端竖屏及微信内置浏览器下布局完整。
@@ -1279,7 +1279,7 @@ export function LandingClient({
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-1.5 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800 dark:border-emerald-400/30 dark:bg-emerald-500/15 dark:text-emerald-300">
                         <ShieldCheck className="h-3.5 w-3.5" aria-hidden />
-                        敏感信息自动脱敏
+                        敏感信息自动抹除
                       </span>
                       <button
                         type="button"
@@ -1289,7 +1289,7 @@ export function LandingClient({
                         }}
                         className="rounded-lg bg-[var(--accent)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-ink)] transition-all hover:bg-[var(--accent-hover)] active:scale-95"
                       >
-                        {sanitized ? "查看脱敏前" : "应用脱敏处理"}
+                        {sanitized ? "脱敏前" : "脱敏后"}
                       </button>
                     </div>
 
@@ -1351,10 +1351,10 @@ export function LandingClient({
             CAPABILITIES
           </div>
           <h2 className="mt-1 text-2xl font-bold tracking-tight text-[var(--text)] sm:text-3xl">
-            为真实应用交付与复现而设计
+            只收录跑得起来的真实作品
           </h2>
           <p className="mt-1.5 text-sm text-[var(--dim)]">
-            聚焦可运行的实际作品、清晰的构建路径与规范的隐私安全保障。
+            拒绝 PPT 演示，每件作品均附带真实入口与完整构建过程。
           </p>
 
           <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-12">
@@ -1370,10 +1370,10 @@ export function LandingClient({
                   </span>
                 </div>
                 <h3 className="mt-4 text-base font-bold text-[var(--text)]">
-                  Agent 与大模型平级检索
+                  工具与模型平级检索
                 </h3>
                 <p className="mt-1.5 text-xs leading-relaxed text-[var(--dim)] sm:text-sm">
-                  独立索引开发工具与具体模型版本，支持 Trae、Cursor、Claude Code 与 DeepSeek-V4、Kimi-K3、MiniMax M4、GLM-5.3、Step 5 等任意组合检索。
+                  独立索引开发工具与具体模型，支持 Trae、Cursor、Claude Code 与 DeepSeek-V4、Kimi-K3、MiniMax M4、GLM-5.3、Step 5 等自由组合筛选。
                 </p>
               </div>
 
@@ -1405,9 +1405,9 @@ export function LandingClient({
                     全形态支持
                   </span>
                 </div>
-                <h3 className="mt-4 text-base font-bold text-[var(--text)]">覆盖 5 类应用形态</h3>
+                <h3 className="mt-4 text-base font-bold text-[var(--text)]">覆盖 5 类常用形态</h3>
                 <p className="mt-1.5 text-xs leading-relaxed text-[var(--dim)] sm:text-sm">
-                  统一收录网页应用、微信小程序、移动 App、浏览器扩展与桌面软件，提供对应运行与获取入口。
+                  网页应用、微信小程序、移动 App、浏览器扩展与桌面软件统一收录，提供对应体验与获取方式。
                 </p>
               </div>
 
@@ -1440,15 +1440,15 @@ export function LandingClient({
                   </span>
                 </div>
                 <h3 className="mt-4 text-base font-bold text-[var(--text)]">
-                  严格审核 · 仅收录可运行作品
+                  人工核验 · 拒绝假演示
                 </h3>
                 <p className="mt-1.5 text-xs leading-relaxed text-[var(--dim)] sm:text-sm">
-                  仅展示经核验的可访问作品与完整复现步骤；文字配方默认遵循 CC BY 4.0 协议开放共享。
+                  所有上架作品均经核验可正常访问，附带完整复现步骤；配方默认遵循 CC BY 4.0 协议开放。
                 </p>
               </div>
 
               <div className="mt-5 space-y-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-3">
-                {["外链可用性定期巡检", "完整提示词与参数说明", "CC BY 4.0 协议开放共享"].map(
+                {["定期巡检外链可用性", "完整提示词与参数说明", "CC BY 4.0 开放协议"].map(
                   (label, i) => (
                     <div
                       key={label}
@@ -1482,10 +1482,10 @@ export function LandingClient({
                   </span>
                 </div>
                 <h3 className="mt-4 text-base font-bold text-[var(--text)]">
-                  提交前自动脱敏 · 原始记录不落盘
+                  自动脱敏 · 原文不落盘
                 </h3>
                 <p className="mt-1.5 text-xs leading-relaxed text-[var(--dim)] sm:text-sm">
-                  整理对话前自动识别并替换常见 API 密钥、手机号、邮箱与内网地址，服务端不留存原始对话内容。
+                  整理对话前自动替换 API 密钥、手机号、邮箱与内网地址，服务器不留存你的原始对话。
                 </p>
               </div>
 
@@ -1503,9 +1503,9 @@ export function LandingClient({
                 className="mt-5 rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-3.5 font-mono text-xs"
               >
                 <div className="flex items-center justify-between text-[10px] text-[var(--dim)]">
-                  <span>自动脱敏校验</span>
+                  <span>脱敏检测</span>
                   <span className={bentoRedacted ? "font-semibold text-emerald-600 dark:text-emerald-400" : ""}>
-                    {bentoRedacted ? "已加密替换" : "查看脱敏状态"}
+                    {bentoRedacted ? "已替换为占位符" : "对比原文"}
                   </span>
                 </div>
                 <div className="mt-2.5 space-y-2 text-[var(--text-secondary)]">
@@ -1558,13 +1558,13 @@ export function LandingClient({
               <div className="max-w-xl">
                 <div className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-medium text-sky-200 backdrop-blur-xs">
                   <Sparkles className="h-3.5 w-3.5 text-[#38BDF8]" aria-hidden />
-                  开放收录
+                  开放投稿
                 </div>
                 <h2 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
-                  分享你的 AI 应用作品与构建方法
+                  把你的 AI 作品和做法放进广场
                 </h2>
                 <p className="mt-2 text-sm text-[#94A3B8]">
-                  无论是效率工具还是创意交互应用，导入对话记录即可生成规范的作品展示页与复现配方。
+                  小工具也好，完整应用也罢，贴入一段对话记录，就能生成干净的作品展示页。
                 </p>
               </div>
 
@@ -1573,7 +1573,7 @@ export function LandingClient({
                   href="/explore"
                   className="group relative inline-flex items-center gap-1.5 overflow-hidden rounded-xl bg-[#F8FAFC] px-5 py-3 text-sm font-semibold text-[#0F172A] transition-all hover:-translate-y-0.5 hover:shadow-[0_10px_30px_-8px_rgba(56,189,248,0.45)] dark:bg-[#38BDF8] dark:text-[#09090B]"
                 >
-                  浏览作品广场
+                  浏览广场
                   <ArrowRight
                     className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
                     aria-hidden
