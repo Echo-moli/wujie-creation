@@ -49,11 +49,11 @@ function DraftPreviewInner() {
                 去投稿工坊
               </Link>
               <Link
-                href="/"
+                href="/explore"
                 className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-white px-4 py-2 text-xs font-medium text-zinc-700 hover:bg-[var(--surface-alt)]"
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
-                返回首页
+                返回广场
               </Link>
             </div>
           </div>

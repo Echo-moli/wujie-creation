@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  ArrowRight,
   Bookmark,
   Bot,
   ChevronDown,
@@ -12,13 +12,10 @@ import {
   Eye,
   Flame,
   LayoutGrid,
-  PlayCircle,
   Plus,
   Search,
   Smartphone,
   Sparkles,
-  Upload,
-  Wand2,
   X,
 } from "lucide-react";
 import { BrandLogo, SiteFooter } from "@/components/SiteChrome";
@@ -37,58 +34,27 @@ type OpenMenu = "agent" | "model" | "type" | "scene" | null;
 
 const LIKES_KEY = "wujie_liked_ids";
 const BOOKMARKS_KEY = "wujie_bookmarked_ids";
-
-const QUICK_AGENTS = [
-  "Trae",
-  "通义灵码",
-  "豆包 MarsCode",
-  "Cursor / Grok Build",
-  "Antigravity",
-  "Claude Code",
-  "OpenClaw",
-  "Lovable",
-];
-
-const QUICK_MODELS = [
-  "DeepSeek-V4-Pro",
-  "Kimi-K3",
-  "MiniMax M4",
-  "GLM-5.3",
-  "Step 5",
-  "Hy4 flash",
-  "Claude Opus 5.5",
-  "GPT-6.2 Astra",
-  "Gemini 4 Neon",
-];
-
-const HOW_IT_WORKS = [
-  {
-    step: "01",
-    icon: PlayCircle,
-    title: "点开直接试玩",
-    desc: "网页、微信小程序、手机 App 零门槛体验，不用装代码环境。",
-  },
-  {
-    step: "02",
-    icon: Wand2,
-    title: "改几个词抄回家",
-    desc: "附带完整对话步骤，替换关键词就能照着做出自己的版本。",
-  },
-  {
-    step: "03",
-    icon: Upload,
-    title: "30 秒轻松投稿",
-    desc: "贴入聊天记录，自动隐去隐私并生成漂亮的作品展示页。",
-  },
-];
+const VALID_TYPES = new Set<string>(WORK_TYPE_OPTIONS.map((o) => o.key));
+const VALID_SCENES = new Set<string>(SCENE_OPTIONS);
 
 export function PlazaClient({ works }: { works: WorkItem[] }) {
-  const [agentFilter, setAgentFilter] = useState<string>("all");
-  const [modelFilter, setModelFilter] = useState<string>("all");
-  const [typeFilter, setTypeFilter] = useState<WorkType | "all">("all");
-  const [sceneFilter, setSceneFilter] = useState<SceneCategory | "all">("all");
+  const searchParams = useSearchParams();
+  const initialAgent = searchParams.get("agent")?.trim() || "all";
+  const initialModel = searchParams.get("model")?.trim() || "all";
+  const rawType = searchParams.get("type")?.trim() || "";
+  const initialType: WorkType | "all" = VALID_TYPES.has(rawType) ? (rawType as WorkType) : "all";
+  const rawScene = searchParams.get("scene")?.trim() || "";
+  const initialScene: SceneCategory | "all" = VALID_SCENES.has(rawScene)
+    ? (rawScene as SceneCategory)
+    : "all";
+  const initialQuery = searchParams.get("q") || "";
+
+  const [agentFilter, setAgentFilter] = useState<string>(initialAgent);
+  const [modelFilter, setModelFilter] = useState<string>(initialModel);
+  const [typeFilter, setTypeFilter] = useState<WorkType | "all">(initialType);
+  const [sceneFilter, setSceneFilter] = useState<SceneCategory | "all">(initialScene);
   const [sort, setSort] = useState<"new" | "hot">("new");
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery);
   const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
   const [liked, setLiked] = useState<Set<number>>(new Set());
   const [bookmarked, setBookmarked] = useState<Set<number>>(new Set());
@@ -136,11 +102,6 @@ export function PlazaClient({ works }: { works: WorkItem[] }) {
       saveLocalSet(BOOKMARKS_KEY, next);
       return next;
     });
-  }
-
-  function jumpToMenu(menu: OpenMenu) {
-    setOpenMenu(menu);
-    filterBarRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
   const allWorks = useMemo(() => {
@@ -203,10 +164,16 @@ export function PlazaClient({ works }: { works: WorkItem[] }) {
 
   return (
     <div className="flex min-h-screen flex-col bg-[var(--bg)] text-[var(--text)]">
-      {/* Top Navigation */}
+      {/* Top Navigation — clicking BrandLogo returns to "/" landing page */}
       <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex h-15 max-w-6xl items-center justify-between gap-4 px-4">
-          <BrandLogo />
+          <div className="flex items-center gap-3">
+            <BrandLogo />
+            <span className="hidden h-4 w-px bg-[var(--border)] lg:inline-block" aria-hidden />
+            <span className="hidden text-xs font-semibold text-zinc-500 lg:inline">
+              作品广场
+            </span>
+          </div>
 
           <div className="relative hidden max-w-md flex-1 md:block">
             <Search
@@ -268,136 +235,23 @@ export function PlazaClient({ works }: { works: WorkItem[] }) {
           />
         </div>
 
-        {/* Brief Intro + 3-Step Guide + Quick Agent/Model Entry */}
-        <section className="rounded-[var(--radius)] border border-[var(--border)] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
-          <div className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center sm:p-6">
-            <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface-alt)] px-2.5 py-0.5 text-[11px] font-medium text-zinc-600">
-                <Sparkles className="h-3 w-3 text-zinc-700" aria-hidden />
-                面向普通人的 AI 作品馆 · 先审后发，只收真实作品
-              </div>
-              <h1 className="mt-2.5 text-xl font-bold tracking-tight text-zinc-900 sm:text-2xl">
-                试玩普通人用 AI 做的有趣作品，顺手把做法抄回家
-              </h1>
-              <p className="mt-1.5 text-sm leading-relaxed text-[var(--dim)]">
-                按 <strong className="font-semibold text-zinc-800">Agent 工具</strong> 与{" "}
-                <strong className="font-semibold text-zinc-800">具体模型</strong> 平级分类，点开就能体验网页、小程序和 App，照着提示词改几个词就能做出自己的版本。
-              </p>
-            </div>
-
-            <div className="flex shrink-0 flex-wrap items-center gap-2">
-              <Link
-                href="/submit"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--accent-ink)] transition-colors hover:bg-[var(--accent-hover)]"
-              >
-                <Plus className="h-4 w-4" aria-hidden />
-                投稿作品
-              </Link>
-              <Link
-                href="/collections"
-                className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-white px-3.5 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-[var(--surface-alt)] hover:text-zinc-900"
-              >
-                我的草稿
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-              </Link>
-            </div>
+        {/* Clean Plaza Heading */}
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h1 className="text-xl font-bold tracking-tight text-zinc-900 sm:text-2xl">
+              作品广场
+            </h1>
+            <p className="mt-1 text-xs text-[var(--dim)] sm:text-sm">
+              按 Agent 与具体模型平级筛选真实可玩的 AI 作品，附完整提示词复现步骤。
+            </p>
           </div>
-
-          {/* 3-step How It Works */}
-          <div className="grid grid-cols-1 gap-3 border-t border-[var(--border)] bg-[#fcfcfd] px-5 py-4 sm:grid-cols-3 sm:px-6">
-            {HOW_IT_WORKS.map((item) => {
-              const Icon = item.icon;
-              return (
-                <div
-                  key={item.step}
-                  className="flex items-start gap-3 rounded-lg border border-[var(--border)] bg-white p-3.5"
-                >
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] text-zinc-800">
-                    <Icon className="h-4 w-4" aria-hidden />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <span className="font-mono text-[11px] font-semibold text-zinc-400">
-                        {item.step}
-                      </span>
-                      <span className="text-xs font-bold text-zinc-900">{item.title}</span>
-                    </div>
-                    <p className="mt-0.5 text-xs leading-relaxed text-[var(--dim)]">
-                      {item.desc}
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Peer-level Quick Entry by Agent & Model */}
-          <div className="space-y-2.5 border-t border-[var(--border)] px-5 py-3.5 sm:px-6">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="mr-1 inline-flex items-center gap-1 text-xs font-semibold text-zinc-500">
-                <Bot className="h-3.5 w-3.5" aria-hidden />
-                按 Agent 浏览：
-              </span>
-              {QUICK_AGENTS.map((name) => {
-                const active = agentFilter === name;
-                return (
-                  <button
-                    key={name}
-                    type="button"
-                    onClick={() => setAgentFilter(active ? "all" : name)}
-                    className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
-                      active
-                        ? "border-zinc-900 bg-zinc-900 text-white"
-                        : "border-[var(--border)] bg-white text-zinc-700 hover:border-zinc-400 hover:text-zinc-900"
-                    }`}
-                  >
-                    {name}
-                  </button>
-                );
-              })}
-              <button
-                type="button"
-                onClick={() => jumpToMenu("agent")}
-                className="inline-flex items-center gap-0.5 rounded-md px-2 py-1 text-xs font-medium text-zinc-500 transition-colors hover:bg-[var(--surface-alt)] hover:text-zinc-900"
-              >
-                全部 Agent
-                <ChevronDown className="h-3 w-3" aria-hidden />
-              </button>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="mr-1 inline-flex items-center gap-1 text-xs font-semibold text-zinc-500">
-                <Cpu className="h-3.5 w-3.5" aria-hidden />
-                按具体模型浏览：
-              </span>
-              {QUICK_MODELS.map((name) => {
-                const active = modelFilter === name;
-                return (
-                  <button
-                    key={name}
-                    type="button"
-                    onClick={() => setModelFilter(active ? "all" : name)}
-                    className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
-                      active
-                        ? "border-zinc-900 bg-zinc-900 text-white"
-                        : "border-[var(--border)] bg-white text-zinc-700 hover:border-zinc-400 hover:text-zinc-900"
-                    }`}
-                  >
-                    {name}
-                  </button>
-                );
-              })}
-              <button
-                type="button"
-                onClick={() => jumpToMenu("model")}
-                className="inline-flex items-center gap-0.5 rounded-md px-2 py-1 text-xs font-medium text-zinc-500 transition-colors hover:bg-[var(--surface-alt)] hover:text-zinc-900"
-              >
-                全部模型
-                <ChevronDown className="h-3 w-3" aria-hidden />
-              </button>
-            </div>
-          </div>
-        </section>
+          <Link
+            href="/"
+            className="text-xs font-medium text-zinc-500 transition-colors hover:text-zinc-900"
+          >
+            了解无界造物 →
+          </Link>
+        </div>
 
         {/* Peer-Level Filter Bar + Segmented Sort */}
         <section ref={filterBarRef} className="relative">
@@ -473,7 +327,7 @@ export function PlazaClient({ works }: { works: WorkItem[] }) {
                 </button>
               </div>
 
-              {/* Cloudflare-inspired segmented sort control */}
+              {/* Segmented sort control */}
               <div className="inline-flex items-center rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] p-0.5">
                 <button
                   type="button"
@@ -825,7 +679,7 @@ export function PlazaClient({ works }: { works: WorkItem[] }) {
               ))}
             </div>
           ) : hasActiveFilters ? (
-            <div className="rounded-[var(--radius)] border border-dashed border-[var(--border-strong)] bg-white px-6 py-14 text-center">
+            <div className="rounded-[var(--radius)] border border-dashed border-[var(--border-strong)] bg-white px-6 py-16 text-center">
               <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] text-zinc-700">
                 <Search className="h-5 w-5" aria-hidden />
               </div>
@@ -853,7 +707,7 @@ export function PlazaClient({ works }: { works: WorkItem[] }) {
               </div>
             </div>
           ) : (
-            <div className="rounded-[var(--radius)] border border-dashed border-[var(--border-strong)] bg-white px-6 py-14 text-center">
+            <div className="rounded-[var(--radius)] border border-dashed border-[var(--border-strong)] bg-white px-6 py-16 text-center">
               <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] text-zinc-800">
                 <Sparkles className="h-5 w-5" aria-hidden />
               </div>
@@ -861,7 +715,7 @@ export function PlazaClient({ works }: { works: WorkItem[] }) {
                 第一批真实作品正在征集中
               </h2>
               <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[var(--dim)]">
-                我们坚持不放虚构的演示数据，每一件上架作品都经过审核并附带真实可玩的入口与完整复现步骤。如果你刚好用 AI 做了一个好玩的小东西，欢迎来占领首页第一排。
+                我们坚持不放虚构的演示数据，每一件上架作品都经过审核并附带真实可玩的入口与完整复现步骤。如果你刚好用 AI 做了一个好玩的小东西，欢迎来占领广场第一排。
               </p>
               <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
                 <Link

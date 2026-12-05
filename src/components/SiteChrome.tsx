@@ -1,10 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Bookmark, ChevronLeft, Plus } from "lucide-react";
+import { Bookmark, Compass, Plus } from "lucide-react";
 
 export function BrandLogo({ compact = false }: { compact?: boolean }) {
   return (
-    <Link href="/" className="group flex shrink-0 items-center gap-2.5">
+    <Link href="/" className="group flex shrink-0 items-center gap-2.5" title="返回无界造物首页介绍">
       <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg border border-[var(--border)] bg-white p-0.5 shadow-xs transition-colors group-hover:border-zinc-400">
         <Image
           src="/icon.webp"
@@ -57,11 +57,11 @@ export function SubPageHeader({
 
         <div className="flex items-center gap-2">
           <Link
-            href="/"
-            className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-white px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-alt)] hover:text-[var(--text)]"
+            href="/explore"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-white px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-alt)] hover:text-[var(--text)]"
           >
-            <ChevronLeft className="h-3.5 w-3.5" aria-hidden />
-            广场
+            <Compass className="h-3.5 w-3.5 text-zinc-500" aria-hidden />
+            作品广场
           </Link>
 
           {activePage !== "collections" ? (
@@ -96,9 +96,12 @@ export function SiteFooter() {
         <p>
           无界造物 WUJIE · 配方默认遵循 CC BY 4.0 共享协议（先审后发，只收真实作品）
         </p>
-        <div className="flex items-center gap-5">
+        <div className="flex flex-wrap items-center gap-5">
           <Link href="/" className="transition-colors hover:text-[var(--text)]">
-            首页广场
+            首页介绍
+          </Link>
+          <Link href="/explore" className="transition-colors hover:text-[var(--text)]">
+            作品广场
           </Link>
           <Link href="/collections" className="transition-colors hover:text-[var(--text)]">
             我的草稿
