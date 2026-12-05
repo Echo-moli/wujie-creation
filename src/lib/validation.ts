@@ -1,4 +1,4 @@
-import { TOOL_LIST } from "@/data/tools";
+import { ALL_AGENT_NAMES, SCENE_OPTIONS } from "@/data/catalog";
 import type {
   SceneCategory,
   ToolName,
@@ -8,14 +8,15 @@ import type {
   WorkType,
 } from "@/types/work";
 
-export const VALID_TYPES: readonly WorkType[] = ["web", "miniprogram", "app", "extension"];
-export const VALID_TOOLS: readonly ToolName[] = TOOL_LIST;
-export const VALID_SCENES: readonly SceneCategory[] = [
-  "效率工具",
-  "创意小游戏",
-  "高颜值 UI",
-  "AI 套壳实用派",
+export const VALID_TYPES: readonly WorkType[] = [
+  "web",
+  "miniprogram",
+  "app",
+  "extension",
+  "desktop",
 ];
+export const VALID_TOOLS: readonly ToolName[] = ALL_AGENT_NAMES;
+export const VALID_SCENES: readonly SceneCategory[] = SCENE_OPTIONS;
 
 export function isSafeHttpUrl(raw?: string): boolean {
   if (!raw || !raw.trim()) return false;
@@ -98,15 +99,15 @@ export function validateWorkSubmission(
     errors.push("请选择作品分类");
   }
 
-  const tools = (input.tools || []).filter((t): t is ToolName =>
-    VALID_TOOLS.includes(t),
-  );
+  const tools = (input.tools || [])
+    .map((t) => t.trim())
+    .filter((t) => t.length > 0 && t.length <= 40);
   if (tools.length === 0) {
-    errors.push("请至少选择一个用到的 AI 工具");
+    errors.push("请至少选择一个用到的 Agent");
   }
 
   const author = (input.author || "").trim() || "匿名作者";
-  const model = (input.model || "").trim() || "DeepSeek";
+  const model = (input.model || "").trim() || "DeepSeek-V4-Pro";
   const duration = (input.duration || "").trim() || "30 分钟";
 
   const rawLinks = input.links || {};
@@ -116,7 +117,7 @@ export function validateWorkSubmission(
     wxQrUrl: validateOptionalUrl(rawLinks.wxQrUrl, "官方小程序码图片链接", errors),
     iosUrl: validateOptionalUrl(rawLinks.iosUrl, "苹果端下载链接", errors),
     androidUrl: validateOptionalUrl(rawLinks.androidUrl, "安卓端下载链接", errors),
-    storeUrl: validateOptionalUrl(rawLinks.storeUrl, "插件商店链接", errors),
+    storeUrl: validateOptionalUrl(rawLinks.storeUrl, "商店或下载链接", errors),
     sourceUrl: validateOptionalUrl(rawLinks.sourceUrl, "主页或开源链接", errors),
     isTestFlight: Boolean(rawLinks.isTestFlight),
   };
@@ -138,8 +139,8 @@ export function validateWorkSubmission(
   if (type === "app" && !links.liveUrl && !links.demoUrl && !links.iosUrl && !links.androidUrl) {
     errors.push("手机 App 请至少填写在线试玩、苹果端或安卓端链接之一");
   }
-  if (type === "extension" && !links.storeUrl && !links.demoUrl && !links.liveUrl) {
-    errors.push("浏览器小工具请填写商店地址或演示链接");
+  if ((type === "extension" || type === "desktop") && !links.storeUrl && !links.demoUrl && !links.liveUrl) {
+    errors.push("请填写下载地址或演示链接");
   }
 
   const promptSteps = (input.promptSteps || [])
@@ -178,6 +179,7 @@ export function validateWorkSubmission(
     miniprogram: "微信体验",
     app: "手机体验",
     extension: "浏览器插件",
+    desktop: "桌面端",
   };
 
   const work: WorkItem = {

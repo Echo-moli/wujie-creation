@@ -5,6 +5,7 @@ export const TYPE_LABEL: Record<WorkType, string> = {
   miniprogram: "微信小程序",
   app: "手机 App",
   extension: "浏览器小工具",
+  desktop: "桌面软件",
 };
 
 export function coverHue(seed: string): number {

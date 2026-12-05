@@ -7,6 +7,7 @@ import {
   Bookmark,
   Globe,
   Heart,
+  Monitor,
   Puzzle,
   QrCode,
   Smartphone,
@@ -21,6 +22,7 @@ export const TYPE_ICON: Record<WorkType, LucideIcon> = {
   miniprogram: QrCode,
   app: Smartphone,
   extension: Puzzle,
+  desktop: Monitor,
 };
 
 export function WorkCard({
@@ -37,7 +39,7 @@ export function WorkCard({
   onToggleBookmark: (id: number) => void;
 }) {
   const hue = coverHue(`${work.title}#${work.id}`);
-  const Icon = TYPE_ICON[work.type];
+  const Icon = TYPE_ICON[work.type] ?? Globe;
   const isWarm = work.type === "miniprogram" || work.type === "app";
   const href = work.isLocalDraft
     ? `/preview/draft?slug=${encodeURIComponent(work.slug)}`
@@ -107,12 +109,12 @@ export function WorkCard({
           )}
         </span>
 
-        <span className="absolute bottom-2.5 left-3 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-black/65 px-2.5 py-1 text-[11px] font-medium text-white/90 backdrop-blur-md">
-          <span>{work.tools.join(" + ")}</span>
+        <span className="absolute bottom-2.5 left-3 right-3 inline-flex w-fit max-w-[calc(100%-24px)] items-center gap-1.5 truncate rounded-full border border-white/15 bg-black/70 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md">
+          <span className="truncate text-[var(--accent)]">{work.tools[0] || "AI"}</span>
+          <span className="text-white/40">×</span>
+          <span className="truncate">{work.model}</span>
           <span className="text-white/40">·</span>
-          <span>{work.duration}</span>
-          <span className="text-white/40">·</span>
-          <span>{work.promptSteps.length} 步教程</span>
+          <span className="shrink-0 text-white/75">{work.duration}</span>
         </span>
       </Link>
 
@@ -137,6 +139,8 @@ export function WorkCard({
         <div className="mt-4 flex items-center justify-between border-t border-[var(--border)]/70 pt-3">
           <div className="flex items-center gap-2 text-xs text-[var(--dim)]">
             <span className="font-semibold text-[var(--text)]/90">{work.author}</span>
+            <span>·</span>
+            <span>{work.promptSteps.length} 步教程</span>
           </div>
 
           <div className="flex items-center gap-1">

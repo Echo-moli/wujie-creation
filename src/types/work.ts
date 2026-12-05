@@ -1,22 +1,14 @@
-export type WorkType = "web" | "miniprogram" | "app" | "extension";
+export type WorkType = "web" | "miniprogram" | "app" | "extension" | "desktop";
 
-export type ToolName =
-  | "Trae"
-  | "Cursor"
-  | "通义灵码"
-  | "豆包 MarsCode"
-  | "Claude Code"
-  | "Lovable"
-  | "Bolt.new"
-  | "v0"
-  | "Expo"
-  | "其他工具";
+export type ToolName = string;
 
 export type SceneCategory =
   | "效率工具"
   | "创意小游戏"
   | "高颜值 UI"
-  | "AI 套壳实用派";
+  | "生活实用"
+  | "AI 实用派"
+  | "学习成长";
 
 export type HealthStatus = "healthy" | "degraded" | "expired" | "unknown";
 
