@@ -7,5 +7,14 @@
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
-  }
+  },
+  "vars": {
+    "NEXT_PUBLIC_SITE_URL": "https://wujie.coolmoli.online"
+  },
+  "routes": [
+    {
+      "pattern": "wujie.coolmoli.online",
+      "custom_domain": true
+    }
+  ]
 }
