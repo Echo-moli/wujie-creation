@@ -42,7 +42,7 @@ export const AGENT_GROUPS: AgentGroup[] = [
   {
     group: "AI 编辑器 / IDE",
     items: [
-      { name: "Cursor", tagline: "主流 AI 代码编辑器", url: "https://cursor.com/" },
+      { name: "Cursor / Grok Build", tagline: "主流 AI 代码编辑器", url: "https://cursor.com/" },
       { name: "Antigravity", tagline: "Google 新一代 Agent IDE" },
       { name: "Windsurf", tagline: "AI 协作代码编辑器", url: "https://windsurf.com/" },
       { name: "GitHub Copilot", tagline: "GitHub 官方编程助手", url: "https://github.com/features/copilot" },
@@ -141,30 +141,53 @@ export const MODEL_GROUPS: ModelGroup[] = [
     ],
   },
   {
-    vendor: "Claude（Anthropic）",
+    vendor: "Anthropic（Claude）",
     region: "global",
     items: [
-      { name: "Claude Opus 5.5", hint: "复杂重构与架构推理旗舰", vision: true, thinking: true },
-      { name: "Claude Sonnet 5.5", hint: "主力均衡编程模型", vision: true, thinking: true },
-      { name: "Claude Fable", hint: "新一代工程与创意模型", vision: true, thinking: true },
+      { name: "Claude Fable 5.2", hint: "2026-11 新旗舰，高速大型重构与架构", vision: true, thinking: true },
+      { name: "Claude Mythos 5.2", hint: "深度推理与复杂软件工程", vision: true, thinking: true },
+      { name: "Claude Opus 5.5", hint: "长程自主编程 Agent 旗舰", vision: true, thinking: true },
+      { name: "Claude Sonnet 5.5", hint: "主力均衡高性价比编程模型", vision: true, thinking: true },
+      { name: "Claude Haiku 5.5", hint: "极速轻量日常模型", vision: true },
     ],
   },
   {
     vendor: "OpenAI（GPT）",
     region: "global",
     items: [
-      { name: "GPT-6", hint: "OpenAI 新一代旗舰", vision: true, thinking: true },
-      { name: "GPT-5.6 / 5.5", hint: "高稳健全能工程模型", vision: true, thinking: true },
-      { name: "GPT-5-Codex", hint: "专项代码与 Agent 模型", thinking: true },
+      { name: "GPT-6.2 Astra", hint: "最新旗舰，深度推理与多智能体", vision: true, thinking: true },
+      { name: "GPT-6.2 Sol", hint: "编程 Agent 榜单主力，低延迟高精度", vision: true, thinking: true },
+      { name: "GPT-6.2 Luna", hint: "极速高性价比轻量档", vision: true },
+      { name: "GPT-6.2 Cyber", hint: "代码安全审计专项模型", thinking: true },
+      { name: "GPT-5.6 Sol / Terra", hint: "稳健企业级工程模型", vision: true, thinking: true },
     ],
   },
   {
-    vendor: "Gemini（Google）",
+    vendor: "Google（Gemini）",
     region: "global",
     items: [
-      { name: "Gemini 4", hint: "Google 新一代全模态旗舰", vision: true, thinking: true },
-      { name: "Gemini 3.8 Pro", hint: "百万上下文整仓理解", vision: true, thinking: true },
-      { name: "Gemini 3.8 Flash", hint: "高速高性价比多模态", vision: true, thinking: true },
+      { name: "Gemini 4 Neon", hint: "2026-11 新旗舰，1M 上下文与深度推理", vision: true, thinking: true },
+      { name: "Gemini 4 Carbon", hint: "重度多模态与复杂代码工程", vision: true, thinking: true },
+      { name: "Gemini 4 Argon", hint: "主力均衡版本", vision: true, thinking: true },
+      { name: "Gemini 4 Hydrogen", hint: "极速高性价比迭代", vision: true },
+      { name: "Gemini 3.8 Flash", hint: "百万上下文极速多模态", vision: true },
+    ],
+  },
+  {
+    vendor: "xAI（Grok）",
+    region: "global",
+    items: [
+      { name: "Grok 4.7", hint: "最新旗舰，实时信息与代码迭代", vision: true, thinking: true },
+      { name: "Grok 4", hint: "通用工程与检索模型", vision: true, thinking: true },
+    ],
+  },
+  {
+    vendor: "开源与其他海外模型",
+    region: "global",
+    items: [
+      { name: "Llama 4", hint: "Meta 开源主力大模型", vision: true },
+      { name: "Mistral / Codestral", hint: "欧洲开源代码模型" },
+      { name: "其他 / 自定义模型", hint: "投稿时可手动输入任意新型号" },
     ],
   },
 ];
