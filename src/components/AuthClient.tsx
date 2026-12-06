@@ -96,7 +96,7 @@ export function AuthClient() {
           <ul className="space-y-3 pt-2 text-sm text-[var(--text-secondary)]">
             <li className="flex items-start gap-2.5">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand)]" aria-hidden />
-              <span>专属创作者主页链接（`wujie.coolmoli.online/u/你的用户名`），展示常用 Agent 与主力模型</span>
+              <span>专属创作者主页链接（<code className="font-mono text-xs text-[var(--brand)]">wujie.coolmoli.online/u/你的用户名</code>），展示常用 Agent 与主力模型</span>
             </li>
             <li className="flex items-start gap-2.5">
               <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--brand)]" aria-hidden />
@@ -188,7 +188,7 @@ export function AuthClient() {
                       <input
                         type="text"
                         required
-                        pattern="[a-z0-9][a-z0-9_-]{2,23}"
+                        pattern="[a-z0-9][a-z0-9_\-]{2,23}"
                         value={handle}
                         onChange={(e) =>
                           setHandle(e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, ""))
