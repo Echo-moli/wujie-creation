@@ -40,13 +40,16 @@ export function DevToolboxApp() {
   const [jsonIn, setJsonIn] = useState(SAMPLE_JSON);
   const [jsonOut, setJsonOut] = useState("");
   const [jsonErr, setJsonErr] = useState("");
-  const [nowSec, setNowSec] = useState(() => Math.floor(Date.now() / 1000));
-  const [tsInput, setTsInput] = useState(() => String(Math.floor(Date.now() / 1000)));
+  const [nowSec, setNowSec] = useState<number | null>(null);
+  const [tsInput, setTsInput] = useState("");
   const [codecIn, setCodecIn] = useState("无界造物 WUJIE — 纯本地编解码");
   const [codecOut, setCodecOut] = useState("");
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
+    const initial = Math.floor(Date.now() / 1000);
+    setNowSec(initial);
+    setTsInput(String(initial));
     const id = window.setInterval(() => setNowSec(Math.floor(Date.now() / 1000)), 1000);
     return () => window.clearInterval(id);
   }, []);
@@ -192,11 +195,15 @@ export function DevToolboxApp() {
             <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
               <div>
                 <div className="text-[11px] text-slate-500">当前 Unix 秒级时间戳</div>
-                <div className="font-mono text-xl font-bold text-indigo-600">{nowSec}</div>
+                <div className="font-mono text-xl font-bold text-indigo-600">
+                  {nowSec ?? "----------"}
+                </div>
               </div>
               <button
                 type="button"
-                onClick={() => copyText(String(nowSec))}
+                onClick={() => {
+                  if (nowSec !== null) void copyText(String(nowSec));
+                }}
                 className="rounded-lg bg-[#0F172A] px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-600"
               >
                 {copied ? "已复制" : "复制当前"}

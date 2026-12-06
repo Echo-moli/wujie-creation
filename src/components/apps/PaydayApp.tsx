@@ -66,7 +66,7 @@ function getNextHoliday(now: Date): { name: string; days: number } {
 
 export function PaydayApp() {
   const [cfg, setCfg] = useState<PaydayConfig>(DEFAULT_CFG);
-  const [now, setNow] = useState<Date>(() => new Date());
+  const [now, setNow] = useState<Date | null>(null);
   const [bossMode, setBossMode] = useState(false);
 
   useEffect(() => {
@@ -77,29 +77,40 @@ export function PaydayApp() {
         setCfg((prev) => ({ ...prev, ...parsed }));
       }
     } catch {}
-  }, []);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
-    } catch {}
-  }, [cfg]);
-
-  useEffect(() => {
+    setNow(new Date());
     const id = window.setInterval(() => setNow(new Date()), 250);
     return () => window.clearInterval(id);
   }, []);
 
+  useEffect(() => {
+    if (!now) return;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+    } catch {}
+  }, [cfg, now]);
+
   const stats = useMemo(() => {
+    const dailySalary = cfg.monthlySalary / 21.75;
+    if (!now) {
+      return {
+        progressPct: 0,
+        earnedToday: 0,
+        dailySalary,
+        countdownText: "--:--:--",
+        daysToPayday: 0,
+        nextHoliday: { name: "下个假期", days: 0 },
+        daysToWeekend: 0,
+      };
+    }
     const startMin = parseHm(cfg.startHour);
     const endMin = Math.max(startMin + 60, parseHm(cfg.endHour));
-    const currentSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds() + now.getMilliseconds() / 1000;
+    const currentSec =
+      now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds() + now.getMilliseconds() / 1000;
     const startSec = startMin * 60;
     const endSec = endMin * 60;
     const totalWorkSec = Math.max(3600, endSec - startSec);
     const elapsedSec = Math.max(0, Math.min(totalWorkSec, currentSec - startSec));
     const progress = elapsedSec / totalWorkSec;
-    const dailySalary = cfg.monthlySalary / 21.75;
     const earnedToday = dailySalary * progress;
     const remainSec = Math.max(0, Math.floor(endSec - currentSec));
     const rh = String(Math.floor(remainSec / 3600)).padStart(2, "0");
@@ -233,7 +244,7 @@ export function PaydayApp() {
               距发薪日
             </div>
             <div className="mt-1.5 font-mono text-lg font-bold text-[#0F172A]">
-              {stats.daysToPayday === 0 ? "就是今天" : `${stats.daysToPayday} 天`}
+              {!now ? "-- 天" : stats.daysToPayday === 0 ? "就是今天" : `${stats.daysToPayday} 天`}
             </div>
           </div>
           <div className="rounded-xl border border-slate-200/80 bg-white p-3.5 shadow-xs">
@@ -242,7 +253,7 @@ export function PaydayApp() {
               {stats.nextHoliday.name}
             </div>
             <div className="mt-1.5 font-mono text-lg font-bold text-[#0F172A]">
-              {stats.nextHoliday.days === 0 ? "放假中" : `${stats.nextHoliday.days} 天`}
+              {!now ? "-- 天" : stats.nextHoliday.days === 0 ? "放假中" : `${stats.nextHoliday.days} 天`}
             </div>
           </div>
         </div>
