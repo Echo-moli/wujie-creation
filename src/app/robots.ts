@@ -1,12 +1,14 @@
 import type { MetadataRoute } from "next";
 
+const DEFAULT_SITE_URL = "https://wujie.coolmoli.online";
+
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://wujie.example.com").replace(/\/+$/, "");
+  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || DEFAULT_SITE_URL).replace(/\/+$/, "");
   return {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/api/", "/preview/"],
+      disallow: ["/preview/"],
     },
     sitemap: `${baseUrl}/sitemap.xml`,
   };

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" fill="none">
+  <defs>
+    <linearGradient id="bg3" x1="0" y1="0" x2="640" y2="400" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#EEF2FF"/>
+      <stop offset="1" stop-color="#ECFEFF"/>
+    </linearGradient>
+    <linearGradient id="card3" x1="0" y1="0" x2="260" y2="330" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#312E81"/>
+      <stop offset="1" stop-color="#0E7490"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#bg3)"/>
+  <rect x="76" y="38" width="236" height="324" rx="24" fill="url(#card3)"/>
+  <rect x="94" y="56" width="200" height="288" rx="16" fill="#FFFFFF" fill-opacity="0.1" stroke="#FFFFFF" stroke-opacity="0.22"/>
+  <rect x="114" y="80" width="94" height="24" rx="12" fill="#67E8F9" fill-opacity="0.22"/>
+  <text x="128" y="96" fill="#67E8F9" font-family="system-ui,sans-serif" font-size="11" font-weight="700">3:4 封面工坊</text>
+  <text x="114" y="152" fill="#FFFFFF" font-family="system-ui,sans-serif" font-size="24" font-weight="800">一键导出</text>
+  <text x="114" y="186" fill="#FFFFFF" font-family="system-ui,sans-serif" font-size="24" font-weight="800">高清 PNG</text>
+  <rect x="114" y="206" width="44" height="5" rx="2.5" fill="#67E8F9"/>
+  <rect x="114" y="228" width="144" height="10" rx="5" fill="#FFFFFF" fill-opacity="0.35"/>
+  <rect x="114" y="248" width="110" height="10" rx="5" fill="#FFFFFF" fill-opacity="0.22"/>
+  <rect x="348" y="64" width="216" height="272" rx="20" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <text x="372" y="102" fill="#0F172A" font-family="system-ui,sans-serif" font-size="15" font-weight="700">6 套精选配色</text>
+  <circle cx="388" cy="142" r="14" fill="#0F172A"/>
+  <circle cx="426" cy="142" r="14" fill="#4F46E5"/>
+  <circle cx="464" cy="142" r="14" fill="#06B6D4"/>
+  <circle cx="502" cy="142" r="14" fill="#F59E0B"/>
+  <circle cx="540" cy="142" r="14" fill="#10B981"/>
+  <rect x="372" y="178" width="168" height="32" rx="8" fill="#F1F5F9"/>
+  <rect x="372" y="222" width="168" height="32" rx="8" fill="#F1F5F9"/>
+  <rect x="372" y="274" width="168" height="38" rx="10" fill="#0F172A"/>
+  <text x="456" y="298" text-anchor="middle" fill="#FFFFFF" font-family="system-ui,sans-serif" font-size="13" font-weight="700">下载高清 PNG</text>
+</svg>

@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Bookmark, Heart } from "lucide-react";
+import { ArrowRight, Bookmark, Heart, Share2 } from "lucide-react";
 import { ExperienceStage } from "@/components/ExperienceStage";
 import { PromptRecipePanel } from "@/components/PromptRecipePanel";
+import { ShareWorkModal } from "@/components/ShareWorkModal";
 import { BrandLogo, SiteFooter } from "@/components/SiteChrome";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { formatCount, loadLocalSet, saveLocalSet } from "@/lib/utils";
@@ -22,6 +23,7 @@ export function WorkDetailClient({
 }) {
   const [liked, setLiked] = useState(false);
   const [bookmarked, setBookmarked] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
 
   useEffect(() => {
     setLiked(loadLocalSet(LIKES_KEY).has(work.id));
@@ -67,6 +69,17 @@ export function WorkDetailClient({
 
           <div className="flex items-center gap-2">
             <ThemeToggle />
+
+            {!work.isLocalDraft ? (
+              <button
+                type="button"
+                onClick={() => setShareOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--brand)] hover:text-[var(--text)]"
+              >
+                <Share2 className="h-3.5 w-3.5" aria-hidden />
+                <span className="hidden sm:inline">分享海报</span>
+              </button>
+            ) : null}
 
             <button
               type="button"
@@ -115,6 +128,8 @@ export function WorkDetailClient({
         />
         <PromptRecipePanel work={work} />
       </main>
+
+      <ShareWorkModal work={work} open={shareOpen} onClose={() => setShareOpen(false)} />
 
       <SiteFooter />
     </div>

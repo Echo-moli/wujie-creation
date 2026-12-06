@@ -14,6 +14,7 @@ import {
   QrCode,
   RotateCw,
   ShieldAlert,
+  ShieldCheck,
   Smartphone,
   Sparkles,
 } from "lucide-react";
@@ -82,11 +83,17 @@ export function ExperienceStage({
 
   const rawEmbedUrl = work.links.liveUrl || work.links.demoUrl;
   const embedUrl = isSafeHttpUrl(rawEmbedUrl) ? rawEmbedUrl : undefined;
+  const isFirstPartyApp = Boolean(
+    embedUrl && embedUrl.startsWith("https://wujie.coolmoli.online/apps/"),
+  );
   const safeWxQrUrl = isSafeHttpUrl(work.links.wxQrUrl) ? work.links.wxQrUrl : undefined;
   const safeIosUrl = isSafeHttpUrl(work.links.iosUrl) ? work.links.iosUrl : undefined;
   const safeAndroidUrl = isSafeHttpUrl(work.links.androidUrl) ? work.links.androidUrl : undefined;
   const safeStoreUrl = isSafeHttpUrl(work.links.storeUrl) ? work.links.storeUrl : undefined;
-  const safeCoverUrl = isSafeHttpUrl(work.coverUrl) ? work.coverUrl : undefined;
+  const safeCoverUrl =
+    work.coverUrl && (work.coverUrl.startsWith("/") || isSafeHttpUrl(work.coverUrl))
+      ? work.coverUrl
+      : undefined;
 
   const canEmbedInline = Boolean(embedUrl) && (work.health?.embeddable !== false || forceEmbed);
   const showHealthWarning =
@@ -104,10 +111,17 @@ export function ExperienceStage({
             返回广场
           </Link>
 
-          <span className="hidden items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-medium text-amber-800 dark:border-amber-400/30 dark:bg-amber-500/15 dark:text-amber-300 sm:inline-flex">
-            <ShieldAlert className="h-3 w-3 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden />
-            第三方外部页面，请勿输入账号密码或敏感隐私信息
-          </span>
+          {isFirstPartyApp ? (
+            <span className="hidden items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-800 dark:border-emerald-400/30 dark:bg-emerald-500/15 dark:text-emerald-300 sm:inline-flex">
+              <ShieldCheck className="h-3 w-3 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden />
+              本站运行 · 数据仅存于浏览器本地
+            </span>
+          ) : (
+            <span className="hidden items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-medium text-amber-800 dark:border-amber-400/30 dark:bg-amber-500/15 dark:text-amber-300 sm:inline-flex">
+              <ShieldAlert className="h-3 w-3 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden />
+              第三方外部页面，请勿输入账号密码或敏感隐私信息
+            </span>
+          )}
         </div>
 
         <div className="flex items-center gap-1.5">
@@ -289,7 +303,7 @@ export function ExperienceStage({
               key={`${embedUrl}-${reloadNonce}`}
               src={embedUrl}
               title={work.title}
-              sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+              sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads"
               referrerPolicy="no-referrer"
               className="h-full w-full border-0 bg-white"
             />

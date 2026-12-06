@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" fill="none">
+  <rect width="640" height="400" fill="#F8FAFC"/>
+  <circle cx="320" cy="204" r="134" fill="#4F46E5"/>
+  <path d="M320 204 L320 70 A134 134 0 0 1 436 137 Z" fill="#06B6D4"/>
+  <path d="M320 204 L436 137 A134 134 0 0 1 436 271 Z" fill="#10B981"/>
+  <path d="M320 204 L436 271 A134 134 0 0 1 320 338 Z" fill="#F59E0B"/>
+  <path d="M320 204 L320 338 A134 134 0 0 1 204 271 Z" fill="#EC4899"/>
+  <path d="M320 204 L204 271 A134 134 0 0 1 204 137 Z" fill="#8B5CF6"/>
+  <circle cx="320" cy="204" r="134" stroke="#FFFFFF" stroke-width="6"/>
+  <circle cx="320" cy="204" r="28" fill="#0F172A" stroke="#FFFFFF" stroke-width="5"/>
+  <polygon points="320,80 306,48 334,48" fill="#0F172A"/>
+  <rect x="44" y="294" width="132" height="36" rx="18" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="110" y="317" text-anchor="middle" fill="#0F172A" font-family="system-ui,sans-serif" font-size="13" font-weight="700">打工人午饭</text>
+  <rect x="464" y="294" width="132" height="36" rx="18" fill="#FFFFFF" stroke="#E2E8F0"/>
+  <text x="530" y="317" text-anchor="middle" fill="#4F46E5" font-family="system-ui,sans-serif" font-size="13" font-weight="700">物理阻尼转盘</text>
+</svg>
