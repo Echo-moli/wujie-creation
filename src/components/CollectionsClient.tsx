@@ -2,21 +2,19 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Bookmark, FileEdit, Plus, Trash2 } from "lucide-react";
+import { Bookmark, Cloud, FileEdit, Plus, Trash2 } from "lucide-react";
+import { useAuth } from "@/components/AuthProvider";
 import { SiteFooter, SubPageHeader } from "@/components/SiteChrome";
 import { deleteLocalDraft, loadLocalDrafts } from "@/lib/repository";
-import { loadLocalSet, TYPE_LABEL } from "@/lib/utils";
+import { TYPE_LABEL } from "@/lib/utils";
 import type { WorkItem } from "@/types/work";
 
-const BOOKMARKS_KEY = "wujie_bookmarked_ids";
-
 export function CollectionsClient({ works }: { works: WorkItem[] }) {
+  const { user, bookmarkedIds } = useAuth();
   const [drafts, setDrafts] = useState<WorkItem[]>([]);
-  const [bookmarkedIds, setBookmarkedIds] = useState<Set<number>>(new Set());
 
   useEffect(() => {
     setDrafts(loadLocalDrafts());
-    setBookmarkedIds(loadLocalSet(BOOKMARKS_KEY));
   }, []);
 
   const bookmarkedWorks = works.filter((w) => bookmarkedIds.has(w.id));
@@ -34,17 +32,38 @@ export function CollectionsClient({ works }: { works: WorkItem[] }) {
           <div>
             <h1 className="text-2xl font-bold tracking-tight text-[var(--text)]">我的收藏与草稿</h1>
             <p className="mt-1 text-sm text-[var(--dim)]">
-              数据保存于当前设备浏览器本地存储中，便于随时查阅与继续编辑。
+              {user
+                ? `已登录 @${user.handle}，收藏配方自动云端同步；本地草稿保存在当前设备浏览器。`
+                : "当前为访客模式，收藏保存在本机浏览器；登录账号后可跨设备云端同步。"}
             </p>
           </div>
 
-          <Link
-            href="/submit"
-            className="hover-shadow-brand inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-[var(--accent-ink)] transition-all hover:bg-[var(--accent-hover)]"
-          >
-            <Plus className="h-3.5 w-3.5" aria-hidden />
-            新建作品草稿
-          </Link>
+          <div className="flex items-center gap-2">
+            {!user ? (
+              <Link
+                href="/login?next=/collections"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-xs font-semibold text-[var(--text)] hover:border-[var(--brand)]"
+              >
+                <Cloud className="h-3.5 w-3.5 text-[var(--brand)]" aria-hidden />
+                登录开启云同步
+              </Link>
+            ) : (
+              <Link
+                href="/profile"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-xs font-semibold text-[var(--text)] hover:border-[var(--brand)]"
+              >
+                前往个人主页 →
+              </Link>
+            )}
+
+            <Link
+              href="/submit"
+              className="hover-shadow-brand inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-[var(--accent-ink)] transition-all hover:bg-[var(--accent-hover)]"
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden />
+              新建作品草稿
+            </Link>
+          </div>
         </div>
 
         {/* Local Drafts Section */}
@@ -107,7 +126,7 @@ export function CollectionsClient({ works }: { works: WorkItem[] }) {
         <section className="shadow-card mt-6 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
           <div className="flex items-center gap-2 text-sm font-bold text-[var(--text)]">
             <Bookmark className="h-4 w-4 text-[var(--dim)]" aria-hidden />
-            <span>已收藏作品</span>
+            <span>{user ? "云端已收藏作品" : "已收藏作品"}</span>
             <span className="rounded-md bg-[var(--surface-alt)] px-2 py-0.5 text-xs font-semibold text-[var(--dim)]">
               {bookmarkedWorks.length}
             </span>

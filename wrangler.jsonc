@@ -4,10 +4,23 @@
   "main": ".open-next/worker.js",
   "compatibility_date": "2025-05-05",
   "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "wujie-db",
+      "database_id": "63de549a-6122-4d74-9c75-a03e126a4f75"
+    }
+  ],
   "vars": {
     "NEXT_PUBLIC_SITE_URL": "https://wujie.coolmoli.online"
   },

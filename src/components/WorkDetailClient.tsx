@@ -1,18 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Bookmark, Heart, Share2 } from "lucide-react";
+import { useAuth } from "@/components/AuthProvider";
 import { ExperienceStage } from "@/components/ExperienceStage";
 import { PromptRecipePanel } from "@/components/PromptRecipePanel";
 import { ShareWorkModal } from "@/components/ShareWorkModal";
 import { BrandLogo, SiteFooter } from "@/components/SiteChrome";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { formatCount, loadLocalSet, saveLocalSet } from "@/lib/utils";
+import { UserNavMenu } from "@/components/UserNavMenu";
+import { formatCount } from "@/lib/utils";
 import type { WorkItem } from "@/types/work";
-
-const LIKES_KEY = "wujie_liked_ids";
-const BOOKMARKS_KEY = "wujie_bookmarked_ids";
 
 export function WorkDetailClient({
   work,
@@ -21,32 +20,11 @@ export function WorkDetailClient({
   work: WorkItem;
   nextSlug?: string;
 }) {
-  const [liked, setLiked] = useState(false);
-  const [bookmarked, setBookmarked] = useState(false);
+  const { likedIds, bookmarkedIds, toggleInteraction } = useAuth();
   const [shareOpen, setShareOpen] = useState(false);
 
-  useEffect(() => {
-    setLiked(loadLocalSet(LIKES_KEY).has(work.id));
-    setBookmarked(loadLocalSet(BOOKMARKS_KEY).has(work.id));
-  }, [work.id]);
-
-  function toggleLike(forceOn = false) {
-    const set = loadLocalSet(LIKES_KEY);
-    const nextState = forceOn ? true : !set.has(work.id);
-    if (nextState) set.add(work.id);
-    else set.delete(work.id);
-    saveLocalSet(LIKES_KEY, set);
-    setLiked(nextState);
-  }
-
-  function toggleBookmark() {
-    const set = loadLocalSet(BOOKMARKS_KEY);
-    const nextState = !set.has(work.id);
-    if (nextState) set.add(work.id);
-    else set.delete(work.id);
-    saveLocalSet(BOOKMARKS_KEY, set);
-    setBookmarked(nextState);
-  }
+  const liked = likedIds.has(work.id);
+  const bookmarked = bookmarkedIds.has(work.id);
 
   const likeCount = work.likes + (liked ? 1 : 0);
   const bookmarkCount = work.bookmarks + (bookmarked ? 1 : 0);
@@ -83,7 +61,7 @@ export function WorkDetailClient({
 
             <button
               type="button"
-              onClick={() => toggleLike(false)}
+              onClick={() => toggleInteraction(work.id, "like", false)}
               className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
                 liked
                   ? "border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-400/30 dark:bg-rose-500/15 dark:text-rose-300"
@@ -96,7 +74,7 @@ export function WorkDetailClient({
 
             <button
               type="button"
-              onClick={toggleBookmark}
+              onClick={() => toggleInteraction(work.id, "bookmark", false)}
               className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
                 bookmarked
                   ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]"
@@ -110,12 +88,14 @@ export function WorkDetailClient({
             {nextSlug ? (
               <Link
                 href={`/work/${nextSlug}`}
-                className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text)] transition-colors hover:bg-[var(--surface-alt)]"
+                className="hidden items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text)] transition-colors hover:bg-[var(--surface-alt)] md:inline-flex"
               >
                 看下一个
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden />
               </Link>
             ) : null}
+
+            <UserNavMenu />
           </div>
         </div>
       </header>
@@ -124,7 +104,7 @@ export function WorkDetailClient({
         <ExperienceStage
           work={work}
           nextSlug={nextSlug}
-          onLikeFromReturn={() => toggleLike(true)}
+          onLikeFromReturn={() => toggleInteraction(work.id, "like", true)}
         />
         <PromptRecipePanel work={work} />
       </main>

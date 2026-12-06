@@ -19,7 +19,9 @@ import {
   X,
 } from "lucide-react";
 import { BrandLogo, SiteFooter } from "@/components/SiteChrome";
+import { useAuth } from "@/components/AuthProvider";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { UserNavMenu } from "@/components/UserNavMenu";
 import { WorkCard } from "@/components/WorkCard";
 import {
   AGENT_GROUPS,
@@ -28,13 +30,11 @@ import {
   WORK_TYPE_OPTIONS,
 } from "@/data/catalog";
 import { loadLocalDrafts } from "@/lib/repository";
-import { loadLocalSet, saveLocalSet, TYPE_LABEL } from "@/lib/utils";
+import { TYPE_LABEL } from "@/lib/utils";
 import type { SceneCategory, WorkItem, WorkType } from "@/types/work";
 
 type OpenMenu = "agent" | "model" | "type" | "scene" | null;
 
-const LIKES_KEY = "wujie_liked_ids";
-const BOOKMARKS_KEY = "wujie_bookmarked_ids";
 const VALID_TYPES = new Set<string>(WORK_TYPE_OPTIONS.map((o) => o.key));
 const VALID_SCENES = new Set<string>(SCENE_OPTIONS);
 
@@ -57,14 +57,11 @@ export function PlazaClient({ works }: { works: WorkItem[] }) {
   const [sort, setSort] = useState<"new" | "hot">("new");
   const [query, setQuery] = useState(initialQuery);
   const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
-  const [liked, setLiked] = useState<Set<number>>(new Set());
-  const [bookmarked, setBookmarked] = useState<Set<number>>(new Set());
+  const { likedIds: liked, bookmarkedIds: bookmarked, toggleInteraction } = useAuth();
   const [localDrafts, setLocalDrafts] = useState<WorkItem[]>([]);
   const filterBarRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    setLiked(loadLocalSet(LIKES_KEY));
-    setBookmarked(loadLocalSet(BOOKMARKS_KEY));
     setLocalDrafts(loadLocalDrafts());
   }, []);
 
@@ -86,23 +83,11 @@ export function PlazaClient({ works }: { works: WorkItem[] }) {
   }, []);
 
   function toggleLike(id: number) {
-    setLiked((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      saveLocalSet(LIKES_KEY, next);
-      return next;
-    });
+    toggleInteraction(id, "like", false);
   }
 
   function toggleBookmark(id: number) {
-    setBookmarked((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      saveLocalSet(BOOKMARKS_KEY, next);
-      return next;
-    });
+    toggleInteraction(id, "bookmark", false);
   }
 
   const allWorks = useMemo(() => {
@@ -205,6 +190,7 @@ export function PlazaClient({ works }: { works: WorkItem[] }) {
 
           <div className="flex shrink-0 items-center gap-2">
             <ThemeToggle />
+            <UserNavMenu />
 
             <Link
               href="/collections"

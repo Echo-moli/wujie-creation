@@ -35,6 +35,7 @@ import {
 } from "lucide-react";
 import { BrandLogo, SiteFooter } from "@/components/SiteChrome";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { UserNavMenu } from "@/components/UserNavMenu";
 
 interface MarqueeModelItem {
   name: string;
@@ -529,6 +530,7 @@ export function LandingClient({
 
           <div className="flex shrink-0 items-center gap-2">
             <ThemeToggle />
+            <UserNavMenu />
             <Link
               href="/collections"
               className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-alt)] hover:text-[var(--text)] md:hidden"

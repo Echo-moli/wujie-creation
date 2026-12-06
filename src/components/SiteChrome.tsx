@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Bookmark, Compass, Plus } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { UserNavMenu } from "@/components/UserNavMenu";
 
 export function BrandLogo({ compact = false }: { compact?: boolean }) {
   return (
@@ -68,13 +69,13 @@ export function SubPageHeader({
             className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-alt)] hover:text-[var(--text)]"
           >
             <Compass className="h-3.5 w-3.5 text-[var(--dim)]" aria-hidden />
-            作品广场
+            <span className="hidden sm:inline">作品广场</span>
           </Link>
 
           {activePage !== "collections" ? (
             <Link
               href="/collections"
-              className="hidden items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-alt)] hover:text-[var(--text)] sm:inline-flex"
+              className="hidden items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-alt)] hover:text-[var(--text)] md:inline-flex"
             >
               <Bookmark className="h-3.5 w-3.5 text-[var(--dim)]" aria-hidden />
               我的收藏
@@ -84,12 +85,14 @@ export function SubPageHeader({
           {activePage !== "submit" ? (
             <Link
               href="/submit"
-              className="hover-shadow-brand inline-flex items-center gap-1 rounded-lg bg-[var(--accent)] px-3.5 py-1.5 text-xs font-semibold text-[var(--accent-ink)] transition-all hover:bg-[var(--accent-hover)]"
+              className="hover-shadow-brand hidden items-center gap-1 rounded-lg bg-[var(--accent)] px-3.5 py-1.5 text-xs font-semibold text-[var(--accent-ink)] transition-all hover:bg-[var(--accent-hover)] sm:inline-flex"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden />
               提交作品
             </Link>
           ) : null}
+
+          <UserNavMenu />
         </div>
       </div>
     </header>
@@ -100,22 +103,27 @@ export function SiteFooter() {
   return (
     <footer className="mt-auto border-t border-[var(--border)] bg-[var(--surface)] py-6 text-xs text-[var(--dim)]">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <p>© 2026 无界造物 WUJIE · 配方内容遵循 CC BY 4.0 协议开放共享</p>
-          <span className="hidden text-[var(--border-strong)] sm:inline" aria-hidden>·</span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-semibold text-[var(--text)]">无界造物 WUJIE</span>
+          <span aria-hidden>·</span>
+          <span>可运行的 AI 应用与提示词配方库 · 提示词遵循 CC BY 4.0</span>
+          <span aria-hidden>·</span>
           <a
             href="mailto:wjm86179@gmail.com"
-            className="transition-colors hover:text-[var(--text)]"
+            className="font-mono text-[var(--text-secondary)] transition-colors hover:text-[var(--brand)] hover:underline"
           >
-            联系邮箱：wjm86179@gmail.com
+            wjm86179@gmail.com
           </a>
         </div>
-        <div className="flex flex-wrap items-center gap-5">
+        <div className="flex flex-wrap items-center gap-4">
           <Link href="/" className="transition-colors hover:text-[var(--text)]">
             首页
           </Link>
           <Link href="/explore" className="transition-colors hover:text-[var(--text)]">
             作品广场
+          </Link>
+          <Link href="/profile" className="transition-colors hover:text-[var(--text)]">
+            个人主页
           </Link>
           <Link href="/collections" className="transition-colors hover:text-[var(--text)]">
             我的收藏
