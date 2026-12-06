@@ -100,7 +100,16 @@ export function SiteFooter() {
   return (
     <footer className="mt-auto border-t border-[var(--border)] bg-[var(--surface)] py-6 text-xs text-[var(--dim)]">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4">
-        <p>© 2026 无界造物 WUJIE · 配方内容遵循 CC BY 4.0 协议开放共享</p>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <p>© 2026 无界造物 WUJIE · 配方内容遵循 CC BY 4.0 协议开放共享</p>
+          <span className="hidden text-[var(--border-strong)] sm:inline" aria-hidden>·</span>
+          <a
+            href="mailto:wjm86179@gmail.com"
+            className="transition-colors hover:text-[var(--text)]"
+          >
+            联系邮箱：wjm86179@gmail.com
+          </a>
+        </div>
         <div className="flex flex-wrap items-center gap-5">
           <Link href="/" className="transition-colors hover:text-[var(--text)]">
             首页

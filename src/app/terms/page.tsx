@@ -41,7 +41,7 @@ export default function TermsPage() {
             <section>
               <h2 className="text-base font-bold text-[var(--text)]">4. 权利申诉与下架处理</h2>
               <p className="mt-1.5 text-[var(--text-secondary)]">
-                如发现站内收录内容存在署名错误、链接失效或涉嫌侵犯合法权益的情形，可通过项目 GitHub 仓库 Issue 提交说明及权属证明，本平台将在核实后及时处理或下架。
+                如发现站内收录内容存在署名错误、链接失效或涉嫌侵犯合法权益的情形，请发送说明及权属证明至 <a href="mailto:wjm86179@gmail.com" className="font-medium text-[var(--brand)] underline underline-offset-2">wjm86179@gmail.com</a> 或通过项目 GitHub 仓库 Issue 反馈，本平台将在核实后及时处理或下架。
               </p>
             </section>
           </div>

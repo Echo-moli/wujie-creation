@@ -682,7 +682,7 @@ export function SubmitStudioClient() {
               本地预览已生成
             </h3>
             <p className="mt-1.5 text-xs leading-relaxed text-emerald-800/90 dark:text-emerald-200/90">
-              草稿已保存至当前浏览器。请先预览展示效果，确认无误后可复制结构化投稿文本或通过 GitHub 提交收录申请，审核通过后将在作品广场公开展示。
+              草稿已保存至当前浏览器。请先预览展示效果，确认无误后可复制投稿文本发送至 wjm86179@gmail.com，或直接通过 GitHub 提交收录申请，审核通过后将在作品广场公开展示。
             </p>
             <div className="mt-4 flex flex-wrap gap-2.5">
               <Link
@@ -711,6 +711,12 @@ export function SubmitStudioClient() {
               >
                 通过 GitHub 提交收录
                 <ExternalLink className="h-3 w-3" aria-hidden />
+              </a>
+              <a
+                href={`mailto:wjm86179@gmail.com?subject=${encodeURIComponent(`【无界造物投稿】${savedDraft.title}`)}`}
+                className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text)]"
+              >
+                发送邮件投稿（wjm86179@gmail.com）
               </a>
             </div>
           </section>

@@ -39,6 +39,20 @@ export default function PrivacyPage() {
                 本平台页面包含指向第三方作品及外部工具网站的链接。访问外部链接后将适用对应站点的隐私政策与服务条款，请妥善保护个人账号与数据安全。
               </p>
             </section>
+
+            <section>
+              <h2 className="text-base font-bold text-[var(--text)]">4. 联系我们</h2>
+              <p className="mt-1.5 text-[var(--text-secondary)]">
+                如对本隐私政策有任何疑问、建议或数据相关诉求，请通过邮箱{" "}
+                <a
+                  href="mailto:wjm86179@gmail.com"
+                  className="font-medium text-[var(--brand)] underline underline-offset-2"
+                >
+                  wjm86179@gmail.com
+                </a>{" "}
+                与我们联系。
+              </p>
+            </section>
           </div>
         </article>
       </main>
