@@ -61,12 +61,21 @@ export function UserNavMenu() {
         aria-haspopup="menu"
         className="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] py-1 pl-1.5 pr-2.5 text-xs font-semibold text-[var(--text)] transition-colors hover:border-[var(--brand)] hover:bg-[var(--surface-alt)]"
       >
-        <span
-          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[11px] font-bold text-white"
-          style={{ backgroundColor: user.avatarColor || "#4F46E5" }}
-        >
-          {initial}
-        </span>
+        {user.avatarUrl ? (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img
+            src={user.avatarUrl}
+            alt={user.displayName}
+            className="h-6 w-6 shrink-0 rounded-md object-cover"
+          />
+        ) : (
+          <span
+            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[11px] font-bold text-white"
+            style={{ backgroundColor: user.avatarColor || "#4F46E5" }}
+          >
+            {initial}
+          </span>
+        )}
         <span className="hidden max-w-[84px] truncate sm:inline">{user.displayName}</span>
       </button>
 

@@ -1,5 +1,5 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
-import type { PublicUserProfile, UserProfile } from "@/types/user";
+import type { OAuthProviderId, PublicUserProfile, UserProfile } from "@/types/user";
 
 export interface D1PreparedStatement {
   bind(...values: unknown[]): D1PreparedStatement;
@@ -20,6 +20,7 @@ export interface DbUserRow {
   password_hash: string;
   bio: string;
   avatar_color: string;
+  avatar_url?: string;
   website: string;
   github_handle: string;
   favorite_agent: string;
@@ -28,7 +29,23 @@ export interface DbUserRow {
   updated_at: string;
 }
 
-export function mapUserRow(row: DbUserRow): UserProfile {
+export interface DbOAuthRow {
+  provider: OAuthProviderId;
+  provider_account_id: string;
+  user_id: string;
+  provider_username: string;
+  provider_email: string;
+  created_at: string;
+}
+
+export function hasLocalPassword(passwordHash: string): boolean {
+  return Boolean(passwordHash) && !passwordHash.startsWith("oauth_only$");
+}
+
+export function mapUserRow(
+  row: DbUserRow,
+  linkedProviders: OAuthProviderId[] = [],
+): UserProfile {
   return {
     id: row.id,
     email: row.email,
@@ -36,10 +53,13 @@ export function mapUserRow(row: DbUserRow): UserProfile {
     displayName: row.display_name,
     bio: row.bio || "",
     avatarColor: row.avatar_color || "#4F46E5",
+    avatarUrl: row.avatar_url || "",
     website: row.website || "",
     githubHandle: row.github_handle || "",
     favoriteAgent: row.favorite_agent || "",
     favoriteModel: row.favorite_model || "",
+    hasPassword: hasLocalPassword(row.password_hash),
+    linkedProviders,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -52,6 +72,7 @@ export function toPublicProfile(row: DbUserRow): PublicUserProfile {
     displayName: row.display_name,
     bio: row.bio || "",
     avatarColor: row.avatar_color || "#4F46E5",
+    avatarUrl: row.avatar_url || "",
     website: row.website || "",
     githubHandle: row.github_handle || "",
     favoriteAgent: row.favorite_agent || "",
@@ -60,10 +81,25 @@ export function toPublicProfile(row: DbUserRow): PublicUserProfile {
   };
 }
 
-export async function getDb(): Promise<D1Database | null> {
+export async function getRuntimeEnv(): Promise<Record<string, unknown>> {
   try {
     const ctx = await getCloudflareContext({ async: true });
-    const env = ctx?.env as Record<string, unknown> | undefined;
+    if (ctx?.env) return ctx.env as Record<string, unknown>;
+  } catch {}
+  return process.env as unknown as Record<string, unknown>;
+}
+
+export async function getEnvString(key: string): Promise<string> {
+  const env = await getRuntimeEnv();
+  const val = env[key];
+  if (typeof val === "string" && val.trim()) return val.trim();
+  const pVal = process.env[key];
+  return typeof pVal === "string" ? pVal.trim() : "";
+}
+
+export async function getDb(): Promise<D1Database | null> {
+  try {
+    const env = await getRuntimeEnv();
     const db = env?.DB as D1Database | undefined;
     return db ?? null;
   } catch {
@@ -78,6 +114,115 @@ export async function getUserByHandle(
   const clean = rawHandle.trim().replace(/^@/, "").toLowerCase();
   if (!clean) return null;
   return db.prepare("SELECT * FROM users WHERE handle = ? LIMIT 1").bind(clean).first<DbUserRow>();
+}
+
+export async function getUserLinkedProviders(
+  db: D1Database,
+  userId: string,
+): Promise<OAuthProviderId[]> {
+  try {
+    const res = await db
+      .prepare("SELECT provider FROM oauth_accounts WHERE user_id = ? ORDER BY created_at ASC")
+      .bind(userId)
+      .all<{ provider: OAuthProviderId }>();
+    return (res.results || []).map((r) => r.provider);
+  } catch {
+    return [];
+  }
+}
+
+export async function findOAuthAccount(
+  db: D1Database,
+  provider: OAuthProviderId,
+  providerAccountId: string,
+): Promise<DbOAuthRow | null> {
+  return db
+    .prepare("SELECT * FROM oauth_accounts WHERE provider = ? AND provider_account_id = ? LIMIT 1")
+    .bind(provider, providerAccountId)
+    .first<DbOAuthRow>();
+}
+
+export async function linkOAuthAccount(
+  db: D1Database,
+  params: {
+    provider: OAuthProviderId;
+    providerAccountId: string;
+    userId: string;
+    providerUsername: string;
+    providerEmail: string;
+  },
+): Promise<void> {
+  await db
+    .prepare(
+      `INSERT OR REPLACE INTO oauth_accounts (
+        provider, provider_account_id, user_id, provider_username, provider_email, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?)`,
+    )
+    .bind(
+      params.provider,
+      params.providerAccountId,
+      params.userId,
+      params.providerUsername,
+      params.providerEmail,
+      new Date().toISOString(),
+    )
+    .run();
+}
+
+export async function unlinkOAuthAccount(
+  db: D1Database,
+  userId: string,
+  provider: OAuthProviderId,
+): Promise<void> {
+  await db
+    .prepare("DELETE FROM oauth_accounts WHERE user_id = ? AND provider = ?")
+    .bind(userId, provider)
+    .run();
+}
+
+export async function ensureUniqueHandle(db: D1Database, rawBase: string): Promise<string> {
+  const normalized = rawBase
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]/g, "")
+    .replace(/^[^a-z0-9]+/, "")
+    .slice(0, 18);
+  const base = normalized.length >= 3 ? normalized : `maker${normalized}`;
+
+  const reserved = new Set([
+    "admin",
+    "root",
+    "system",
+    "support",
+    "official",
+    "login",
+    "register",
+    "profile",
+    "explore",
+    "submit",
+    "collections",
+    "api",
+  ]);
+
+  let candidate = reserved.has(base) ? `${base}_1` : base;
+  for (let i = 0; i < 8; i++) {
+    const exists = await db
+      .prepare("SELECT id FROM users WHERE handle = ? LIMIT 1")
+      .bind(candidate)
+      .first<{ id: string }>();
+    if (!exists) return candidate;
+    const bytes = new Uint8Array(2);
+    crypto.getRandomValues(bytes);
+    const suffix = Array.from(bytes)
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+    candidate = `${base.slice(0, 18)}_${suffix}`;
+  }
+
+  const rand = new Uint8Array(4);
+  crypto.getRandomValues(rand);
+  return `u_${Array.from(rand)
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("")}`;
 }
 
 export async function getUserInteractions(

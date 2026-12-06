@@ -13,6 +13,7 @@ import {
   FileEdit,
   Globe,
   Heart,
+  Link2,
   LogOut,
   Plus,
   Save,
@@ -21,17 +22,24 @@ import {
   Trash2,
 } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
+import { OAuthBrandIcon } from "@/components/OAuthBrandIcon";
 import { SiteFooter, SubPageHeader } from "@/components/SiteChrome";
 import { ALL_AGENT_NAMES, ALL_MODEL_NAMES } from "@/data/catalog";
 import { deleteLocalDraft, loadLocalDrafts } from "@/lib/repository";
 import { TYPE_LABEL } from "@/lib/utils";
-import type { UserProfile } from "@/types/user";
+import type { OAuthProviderId, OAuthProviderStatus, UserProfile } from "@/types/user";
 import type { WorkItem } from "@/types/work";
 
 const AVATAR_COLORS = ["#4F46E5", "#06B6D4", "#0F172A", "#10B981", "#F59E0B", "#EC4899"];
 const SITE_ORIGIN = "https://wujie.coolmoli.online";
 
-export function ProfileClient({ allWorks }: { allWorks: WorkItem[] }) {
+export function ProfileClient({
+  allWorks,
+  providers,
+}: {
+  allWorks: WorkItem[];
+  providers: OAuthProviderStatus[];
+}) {
   const router = useRouter();
   const { user, loading, likedIds, bookmarkedIds, setUserProfile, logout, toggleInteraction } =
     useAuth();
@@ -40,7 +48,6 @@ export function ProfileClient({ allWorks }: { allWorks: WorkItem[] }) {
   const [drafts, setDrafts] = useState<WorkItem[]>([]);
   const [copiedUrl, setCopiedUrl] = useState(false);
 
-  // Editable profile fields
   const [displayName, setDisplayName] = useState("");
   const [bio, setBio] = useState("");
   const [avatarColor, setAvatarColor] = useState("#4F46E5");
@@ -52,9 +59,20 @@ export function ProfileClient({ allWorks }: { allWorks: WorkItem[] }) {
   const [newPassword, setNewPassword] = useState("");
   const [saving, setSaving] = useState(false);
   const [saveMsg, setSaveMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+  const [unlinking, setUnlinking] = useState<OAuthProviderId | null>(null);
 
   useEffect(() => {
     setDrafts(loadLocalDrafts());
+    if (typeof window !== "undefined") {
+      const sp = new URLSearchParams(window.location.search);
+      if (sp.get("linked")) {
+        setTab("settings");
+        setSaveMsg({ kind: "ok", text: "第三方登录平台绑定成功" });
+      } else if (sp.get("error") === "oauth_already_bound") {
+        setTab("settings");
+        setSaveMsg({ kind: "err", text: "该第三方账号已绑定到其他无界造物账号" });
+      }
+    }
   }, []);
 
   useEffect(() => {
@@ -114,6 +132,26 @@ export function ProfileClient({ allWorks }: { allWorks: WorkItem[] }) {
     }
   }
 
+  async function handleUnlink(provider: OAuthProviderId) {
+    if (!user) return;
+    setUnlinking(provider);
+    setSaveMsg(null);
+    try {
+      const res = await fetch(`/api/auth/oauth/${provider}`, { method: "DELETE" });
+      const data = (await res.json()) as { linkedProviders?: OAuthProviderId[]; error?: string };
+      if (!res.ok) {
+        setSaveMsg({ kind: "err", text: data.error || "解绑失败" });
+        return;
+      }
+      setUserProfile({ ...user, linkedProviders: data.linkedProviders ?? [] });
+      setSaveMsg({ kind: "ok", text: "已解除该第三方平台绑定" });
+    } catch {
+      setSaveMsg({ kind: "err", text: "网络异常，请稍后重试" });
+    } finally {
+      setUnlinking(null);
+    }
+  }
+
   async function copyPublicUrl() {
     if (!user) return;
     try {
@@ -168,6 +206,9 @@ export function ProfileClient({ allWorks }: { allWorks: WorkItem[] }) {
 
   const initial = (user.displayName || user.handle).slice(0, 1).toUpperCase();
   const publicPath = `/u/${encodeURIComponent(user.handle)}`;
+  const displayEmail = user.email.endsWith("@oauth.wujie.local")
+    ? "第三方平台快捷账号"
+    : user.email;
 
   return (
     <div className="flex min-h-screen flex-col bg-[var(--bg)] text-[var(--text)]">
@@ -185,12 +226,21 @@ export function ProfileClient({ allWorks }: { allWorks: WorkItem[] }) {
           <div className="px-6 pb-6">
             <div className="-mt-10 flex flex-wrap items-end justify-between gap-4">
               <div className="flex items-end gap-4">
-                <div
-                  className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl border-4 border-[var(--surface)] text-2xl font-extrabold text-white shadow-md"
-                  style={{ backgroundColor: user.avatarColor || "#4F46E5" }}
-                >
-                  {initial}
-                </div>
+                {user.avatarUrl ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={user.avatarUrl}
+                    alt={user.displayName}
+                    className="h-20 w-20 shrink-0 rounded-2xl border-4 border-[var(--surface)] object-cover shadow-md"
+                  />
+                ) : (
+                  <div
+                    className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl border-4 border-[var(--surface)] text-2xl font-extrabold text-white shadow-md"
+                    style={{ backgroundColor: user.avatarColor || "#4F46E5" }}
+                  >
+                    {initial}
+                  </div>
+                )}
                 <div className="pb-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <h1 className="text-2xl font-extrabold tracking-tight text-[var(--text)]">
@@ -200,7 +250,7 @@ export function ProfileClient({ allWorks }: { allWorks: WorkItem[] }) {
                       @{user.handle}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs text-[var(--dim)]">{user.email}</p>
+                  <p className="mt-1 text-xs text-[var(--dim)]">{displayEmail}</p>
                 </div>
               </div>
 
@@ -499,166 +549,228 @@ export function ProfileClient({ allWorks }: { allWorks: WorkItem[] }) {
           </section>
         ) : null}
 
-        {/* Tab 3: Profile Settings */}
+        {/* Tab 3: Profile Settings & Third-party OAuth Bindings */}
         {tab === "settings" ? (
-          <section className="shadow-card mt-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
-            <form onSubmit={handleSaveProfile} className="space-y-5">
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <label className="block text-xs">
-                  <span className="font-semibold text-[var(--text-secondary)]">显示昵称</span>
-                  <input
-                    type="text"
-                    required
-                    minLength={2}
-                    maxLength={24}
-                    value={displayName}
-                    onChange={(e) => setDisplayName(e.target.value)}
-                    className="mt-1.5 w-full rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-2 text-sm text-[var(--text)] focus:border-[var(--brand)] focus:bg-[var(--surface)] focus:outline-none"
-                  />
-                </label>
+          <div className="mt-4 space-y-5">
+            <section className="shadow-card rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
+              <div className="flex items-center gap-2 text-sm font-bold text-[var(--text)]">
+                <Link2 className="h-4 w-4 text-[var(--brand)]" />
+                第三方平台账号绑定
+              </div>
+              <p className="mt-1 text-xs text-[var(--dim)]">
+                绑定多个平台后，使用任意已绑定平台均可直接登录当前账号。
+              </p>
 
-                <div className="text-xs">
-                  <span className="font-semibold text-[var(--text-secondary)]">头像主题色</span>
-                  <div className="mt-2 flex items-center gap-2.5">
-                    {AVATAR_COLORS.map((c) => (
-                      <button
-                        key={c}
-                        type="button"
-                        onClick={() => setAvatarColor(c)}
-                        aria-label={`选择颜色 ${c}`}
-                        className={`h-7 w-7 rounded-full transition-transform ${
-                          avatarColor === c
-                            ? "scale-110 ring-2 ring-[var(--brand)] ring-offset-2 ring-offset-[var(--surface)]"
-                            : "opacity-80 hover:opacity-100"
-                        }`}
-                        style={{ backgroundColor: c }}
-                      />
-                    ))}
+              <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                {providers.map((p) => {
+                  const isLinked = user.linkedProviders.includes(p.id);
+                  return (
+                    <div
+                      key={p.id}
+                      className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] px-3.5 py-2.5 text-xs"
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <OAuthBrandIcon provider={p.id} className="h-4 w-4 shrink-0" />
+                        <div>
+                          <div className="font-semibold text-[var(--text)]">{p.shortLabel}</div>
+                          <div className="text-[11px] text-[var(--dim)]">
+                            {isLinked ? "已绑定" : p.enabled ? "未绑定" : "待开启"}
+                          </div>
+                        </div>
+                      </div>
+
+                      {isLinked ? (
+                        <button
+                          type="button"
+                          disabled={unlinking === p.id}
+                          onClick={() => handleUnlink(p.id)}
+                          className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-[11px] font-semibold text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/10"
+                        >
+                          {unlinking === p.id ? "解绑中..." : "解绑"}
+                        </button>
+                      ) : p.enabled ? (
+                        <a
+                          href={`/api/auth/oauth/${p.id}?mode=link&next=/profile`}
+                          className="rounded-lg bg-[var(--accent)] px-2.5 py-1 text-[11px] font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-hover)]"
+                        >
+                          去绑定
+                        </a>
+                      ) : (
+                        <span className="rounded-lg border border-dashed border-[var(--border)] px-2 py-1 text-[11px] text-[var(--dim)]">
+                          未开启
+                        </span>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+
+            <section className="shadow-card rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:p-6">
+              <form onSubmit={handleSaveProfile} className="space-y-5">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <label className="block text-xs">
+                    <span className="font-semibold text-[var(--text-secondary)]">显示昵称</span>
+                    <input
+                      type="text"
+                      required
+                      minLength={2}
+                      maxLength={24}
+                      value={displayName}
+                      onChange={(e) => setDisplayName(e.target.value)}
+                      className="mt-1.5 w-full rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-2 text-sm text-[var(--text)] focus:border-[var(--brand)] focus:bg-[var(--surface)] focus:outline-none"
+                    />
+                  </label>
+
+                  <div className="text-xs">
+                    <span className="font-semibold text-[var(--text-secondary)]">头像主题色</span>
+                    <div className="mt-2 flex items-center gap-2.5">
+                      {AVATAR_COLORS.map((c) => (
+                        <button
+                          key={c}
+                          type="button"
+                          onClick={() => setAvatarColor(c)}
+                          aria-label={`选择颜色 ${c}`}
+                          className={`h-7 w-7 rounded-full transition-transform ${
+                            avatarColor === c
+                              ? "scale-110 ring-2 ring-[var(--brand)] ring-offset-2 ring-offset-[var(--surface)]"
+                              : "opacity-80 hover:opacity-100"
+                          }`}
+                          style={{ backgroundColor: c }}
+                        />
+                      ))}
+                    </div>
                   </div>
                 </div>
-              </div>
-
-              <label className="block text-xs">
-                <span className="font-semibold text-[var(--text-secondary)]">
-                  个人简介（最多 160 字，展示在公开创作者名片）
-                </span>
-                <textarea
-                  rows={3}
-                  maxLength={160}
-                  value={bio}
-                  onChange={(e) => setBio(e.target.value)}
-                  placeholder="介绍一下你平时用 AI 做什么方向的作品，例如独立工具、效率网页或小程序..."
-                  className="mt-1.5 w-full rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-2 text-sm text-[var(--text)] focus:border-[var(--brand)] focus:bg-[var(--surface)] focus:outline-none"
-                />
-              </label>
-
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <label className="block text-xs">
-                  <span className="font-semibold text-[var(--text-secondary)]">常用 Agent 工具</span>
-                  <select
-                    value={favoriteAgent}
-                    onChange={(e) => setFavoriteAgent(e.target.value)}
-                    className="mt-1.5 w-full rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-2 text-sm text-[var(--text)] focus:border-[var(--brand)] focus:bg-[var(--surface)] focus:outline-none"
-                  >
-                    <option value="">暂不展示</option>
-                    {ALL_AGENT_NAMES.map((name) => (
-                      <option key={name} value={name}>
-                        {name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
 
                 <label className="block text-xs">
-                  <span className="font-semibold text-[var(--text-secondary)]">主力大模型</span>
-                  <select
-                    value={favoriteModel}
-                    onChange={(e) => setFavoriteModel(e.target.value)}
-                    className="mt-1.5 w-full rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-2 text-sm text-[var(--text)] focus:border-[var(--brand)] focus:bg-[var(--surface)] focus:outline-none"
-                  >
-                    <option value="">暂不展示</option>
-                    {ALL_MODEL_NAMES.map((name) => (
-                      <option key={name} value={name}>
-                        {name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <label className="block text-xs">
-                  <span className="font-semibold text-[var(--text-secondary)]">个人主页 / 博客链接</span>
-                  <input
-                    type="url"
-                    value={website}
-                    onChange={(e) => setWebsite(e.target.value)}
-                    placeholder="https://your-site.com"
+                  <span className="font-semibold text-[var(--text-secondary)]">
+                    个人简介（最多 160 字，展示在公开创作者名片）
+                  </span>
+                  <textarea
+                    rows={3}
+                    maxLength={160}
+                    value={bio}
+                    onChange={(e) => setBio(e.target.value)}
+                    placeholder="介绍一下你平时用 AI 做什么方向的作品，例如独立工具、效率网页或小程序..."
                     className="mt-1.5 w-full rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-2 text-sm text-[var(--text)] focus:border-[var(--brand)] focus:bg-[var(--surface)] focus:outline-none"
                   />
                 </label>
 
-                <label className="block text-xs">
-                  <span className="font-semibold text-[var(--text-secondary)]">GitHub 用户名</span>
-                  <input
-                    type="text"
-                    value={githubHandle}
-                    onChange={(e) => setGithubHandle(e.target.value)}
-                    placeholder="例如：Echo-moli"
-                    className="mt-1.5 w-full rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-2 font-mono text-sm text-[var(--text)] focus:border-[var(--brand)] focus:bg-[var(--surface)] focus:outline-none"
-                  />
-                </label>
-              </div>
-
-              <div className="border-t border-[var(--border)] pt-4">
-                <h3 className="text-xs font-bold text-[var(--text)]">修改登录密码（留空则不修改）</h3>
-                <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <label className="block text-xs">
-                    <span className="font-medium text-[var(--dim)]">当前密码</span>
+                    <span className="font-semibold text-[var(--text-secondary)]">常用 Agent 工具</span>
+                    <select
+                      value={favoriteAgent}
+                      onChange={(e) => setFavoriteAgent(e.target.value)}
+                      className="mt-1.5 w-full rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-2 text-sm text-[var(--text)] focus:border-[var(--brand)] focus:bg-[var(--surface)] focus:outline-none"
+                    >
+                      <option value="">暂不展示</option>
+                      {ALL_AGENT_NAMES.map((name) => (
+                        <option key={name} value={name}>
+                          {name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <label className="block text-xs">
+                    <span className="font-semibold text-[var(--text-secondary)]">主力大模型</span>
+                    <select
+                      value={favoriteModel}
+                      onChange={(e) => setFavoriteModel(e.target.value)}
+                      className="mt-1.5 w-full rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-2 text-sm text-[var(--text)] focus:border-[var(--brand)] focus:bg-[var(--surface)] focus:outline-none"
+                    >
+                      <option value="">暂不展示</option>
+                      {ALL_MODEL_NAMES.map((name) => (
+                        <option key={name} value={name}>
+                          {name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <label className="block text-xs">
+                    <span className="font-semibold text-[var(--text-secondary)]">个人主页 / 博客链接</span>
                     <input
-                      type="password"
-                      autoComplete="current-password"
-                      value={currentPassword}
-                      onChange={(e) => setCurrentPassword(e.target.value)}
+                      type="url"
+                      value={website}
+                      onChange={(e) => setWebsite(e.target.value)}
+                      placeholder="https://your-site.com"
                       className="mt-1.5 w-full rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-2 text-sm text-[var(--text)] focus:border-[var(--brand)] focus:bg-[var(--surface)] focus:outline-none"
                     />
                   </label>
+
                   <label className="block text-xs">
-                    <span className="font-medium text-[var(--dim)]">新密码（至少 8 位）</span>
+                    <span className="font-semibold text-[var(--text-secondary)]">GitHub 用户名</span>
                     <input
-                      type="password"
-                      minLength={8}
-                      autoComplete="new-password"
-                      value={newPassword}
-                      onChange={(e) => setNewPassword(e.target.value)}
-                      className="mt-1.5 w-full rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-2 text-sm text-[var(--text)] focus:border-[var(--brand)] focus:bg-[var(--surface)] focus:outline-none"
+                      type="text"
+                      value={githubHandle}
+                      onChange={(e) => setGithubHandle(e.target.value)}
+                      placeholder="例如：Echo-moli"
+                      className="mt-1.5 w-full rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-2 font-mono text-sm text-[var(--text)] focus:border-[var(--brand)] focus:bg-[var(--surface)] focus:outline-none"
                     />
                   </label>
                 </div>
-              </div>
 
-              {saveMsg ? (
-                <div
-                  className={`rounded-xl border px-3.5 py-2.5 text-xs font-medium ${
-                    saveMsg.kind === "ok"
-                      ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300"
-                      : "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300"
-                  }`}
+                <div className="border-t border-[var(--border)] pt-4">
+                  <h3 className="text-xs font-bold text-[var(--text)]">
+                    {user.hasPassword
+                      ? "修改登录密码（留空则不修改）"
+                      : "设置登录密码（可选，设置后也可使用用户名 + 密码登录）"}
+                  </h3>
+                  <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    {user.hasPassword ? (
+                      <label className="block text-xs">
+                        <span className="font-medium text-[var(--dim)]">当前密码</span>
+                        <input
+                          type="password"
+                          autoComplete="current-password"
+                          value={currentPassword}
+                          onChange={(e) => setCurrentPassword(e.target.value)}
+                          className="mt-1.5 w-full rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-2 text-sm text-[var(--text)] focus:border-[var(--brand)] focus:bg-[var(--surface)] focus:outline-none"
+                        />
+                      </label>
+                    ) : null}
+                    <label className="block text-xs">
+                      <span className="font-medium text-[var(--dim)]">新密码（至少 8 位）</span>
+                      <input
+                        type="password"
+                        minLength={8}
+                        autoComplete="new-password"
+                        value={newPassword}
+                        onChange={(e) => setNewPassword(e.target.value)}
+                        className="mt-1.5 w-full rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-2 text-sm text-[var(--text)] focus:border-[var(--brand)] focus:bg-[var(--surface)] focus:outline-none"
+                      />
+                    </label>
+                  </div>
+                </div>
+
+                {saveMsg ? (
+                  <div
+                    className={`rounded-xl border px-3.5 py-2.5 text-xs font-medium ${
+                      saveMsg.kind === "ok"
+                        ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300"
+                        : "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300"
+                    }`}
+                  >
+                    {saveMsg.text}
+                  </div>
+                ) : null}
+
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="hover-shadow-brand inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent)] px-5 py-2.5 text-xs font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] disabled:opacity-60"
                 >
-                  {saveMsg.text}
-                </div>
-              ) : null}
-
-              <button
-                type="submit"
-                disabled={saving}
-                className="hover-shadow-brand inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent)] px-5 py-2.5 text-xs font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] disabled:opacity-60"
-              >
-                <Save className="h-3.5 w-3.5" />
-                {saving ? "保存中..." : "保存个人资料"}
-              </button>
-            </form>
-          </section>
+                  <Save className="h-3.5 w-3.5" />
+                  {saving ? "保存中..." : "保存个人资料"}
+                </button>
+              </form>
+            </section>
+          </div>
         ) : null}
       </main>
 

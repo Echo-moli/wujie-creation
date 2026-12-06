@@ -1,12 +1,10 @@
 import { NextResponse } from "next/server";
-import {
-  createSession,
-  setSessionCookie,
-  verifyPassword,
-} from "@/lib/auth";
+import { createSession, setSessionCookie, verifyPassword } from "@/lib/auth";
 import {
   getDb,
   getUserInteractions,
+  getUserLinkedProviders,
+  hasLocalPassword,
   mapUserRow,
   mergeLocalInteractions,
   type DbUserRow,
@@ -46,6 +44,13 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "账号或密码不正确" }, { status: 401 });
   }
 
+  if (!hasLocalPassword(row.password_hash)) {
+    return NextResponse.json(
+      { error: "该账号通过第三方平台创建，请使用对应第三方按钮登录，或在登录后设置密码" },
+      { status: 400 },
+    );
+  }
+
   const valid = await verifyPassword(password, row.password_hash);
   if (!valid) {
     return NextResponse.json({ error: "账号或密码不正确" }, { status: 401 });
@@ -53,10 +58,13 @@ export async function POST(req: Request) {
 
   await mergeLocalInteractions(db, row.id, likedIds, bookmarkedIds);
   const token = await createSession(db, row.id);
-  const interactions = await getUserInteractions(db, row.id);
+  const [interactions, linked] = await Promise.all([
+    getUserInteractions(db, row.id),
+    getUserLinkedProviders(db, row.id),
+  ]);
 
   const res = NextResponse.json({
-    user: mapUserRow(row),
+    user: mapUserRow(row, linked),
     likedIds: interactions.likedIds,
     bookmarkedIds: interactions.bookmarkedIds,
   });

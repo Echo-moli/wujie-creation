@@ -7,7 +7,7 @@ import {
   validatePassword,
   verifyPassword,
 } from "@/lib/auth";
-import { mapUserRow, type DbUserRow } from "@/lib/db";
+import { getUserLinkedProviders, hasLocalPassword, mapUserRow, type DbUserRow } from "@/lib/db";
 import { isSafeHttpUrl } from "@/lib/validation";
 
 export async function PATCH(req: Request) {
@@ -29,7 +29,12 @@ export async function PATCH(req: Request) {
   const website = body.website !== undefined ? String(body.website).trim() : user.website;
   const githubHandle =
     body.githubHandle !== undefined
-      ? String(body.githubHandle).trim().replace(/^@/, "").replace(/^https?:\/\/github\.com\//i, "").replace(/\/.*$/, "").slice(0, 39)
+      ? String(body.githubHandle)
+          .trim()
+          .replace(/^@/, "")
+          .replace(/^https?:\/\/github\.com\//i, "")
+          .replace(/\/.*$/, "")
+          .slice(0, 39)
       : user.githubHandle;
   const favoriteAgent =
     body.favoriteAgent !== undefined
@@ -59,10 +64,12 @@ export async function PATCH(req: Request) {
   let nextPasswordHash = row.password_hash;
   const newPassword = String(body.newPassword ?? "");
   if (newPassword) {
-    const currentPassword = String(body.currentPassword ?? "");
-    const ok = await verifyPassword(currentPassword, row.password_hash);
-    if (!ok) {
-      return NextResponse.json({ error: "当前密码不正确" }, { status: 400 });
+    if (hasLocalPassword(row.password_hash)) {
+      const currentPassword = String(body.currentPassword ?? "");
+      const ok = await verifyPassword(currentPassword, row.password_hash);
+      if (!ok) {
+        return NextResponse.json({ error: "当前密码不正确" }, { status: 400 });
+      }
     }
     const passErr = validatePassword(newPassword);
     if (passErr) {
@@ -97,8 +104,9 @@ export async function PATCH(req: Request) {
     .prepare("SELECT * FROM users WHERE id = ?")
     .bind(user.id)
     .first<DbUserRow>();
+  const linked = await getUserLinkedProviders(db, user.id);
 
   return NextResponse.json({
-    user: updated ? mapUserRow(updated) : user,
+    user: updated ? mapUserRow(updated, linked) : user,
   });
 }

@@ -27,6 +27,7 @@ async function loadPublicUser(rawHandle: string) {
     displayName: publicProfile?.displayName ?? repoCreator?.displayName ?? clean,
     bio: publicProfile?.bio ?? "",
     avatarColor: publicProfile?.avatarColor ?? "#4F46E5",
+    avatarUrl: publicProfile?.avatarUrl ?? "",
     website: publicProfile?.website ?? "",
     githubHandle: publicProfile?.githubHandle ?? "",
     favoriteAgent: publicProfile?.favoriteAgent ?? repoCreator?.topTools[0] ?? "",
@@ -43,7 +44,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title: `${data.displayName} (@${data.handle})`,
     description:
-      data.bio || `${data.displayName} 在无界造物 WUJIE 的创作者公开主页，浏览 TA 分享的可运行 AI 作品与提示词配方。`,
+      data.bio ||
+      `${data.displayName} 在无界造物 WUJIE 的创作者公开主页，浏览 TA 分享的可运行 AI 作品与提示词配方。`,
   };
 }
 
@@ -70,12 +72,21 @@ export default async function PublicUserPage({ params }: PageProps) {
           <div className="px-6 pb-6">
             <div className="-mt-10 flex flex-wrap items-end justify-between gap-4">
               <div className="flex items-end gap-4">
-                <div
-                  className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl border-4 border-[var(--surface)] text-2xl font-extrabold text-white shadow-md"
-                  style={{ backgroundColor: profile.avatarColor }}
-                >
-                  {initial}
-                </div>
+                {profile.avatarUrl ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={profile.avatarUrl}
+                    alt={profile.displayName}
+                    className="h-20 w-20 shrink-0 rounded-2xl border-4 border-[var(--surface)] object-cover shadow-md"
+                  />
+                ) : (
+                  <div
+                    className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl border-4 border-[var(--surface)] text-2xl font-extrabold text-white shadow-md"
+                    style={{ backgroundColor: profile.avatarColor }}
+                  >
+                    {initial}
+                  </div>
+                )}
                 <div className="pb-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <h1 className="text-2xl font-extrabold tracking-tight text-[var(--text)]">

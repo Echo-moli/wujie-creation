@@ -1,6 +1,12 @@
 import { cookies } from "next/headers";
 import type { NextResponse } from "next/server";
-import { getDb, mapUserRow, type D1Database, type DbUserRow } from "@/lib/db";
+import {
+  getDb,
+  getUserLinkedProviders,
+  mapUserRow,
+  type D1Database,
+  type DbUserRow,
+} from "@/lib/db";
 import type { UserProfile } from "@/types/user";
 
 export const SESSION_COOKIE_NAME = "wujie_session";
@@ -31,13 +37,18 @@ function hexToBytes(hex: string): Uint8Array | null {
   return out;
 }
 
-function constantTimeEqual(a: Uint8Array, b: Uint8Array): boolean {
+export function constantTimeEqualBytes(a: Uint8Array, b: Uint8Array): boolean {
   if (a.length !== b.length) return false;
   let diff = 0;
   for (let i = 0; i < a.length; i++) {
     diff |= a[i] ^ b[i];
   }
   return diff === 0;
+}
+
+export function constantTimeEqualStrings(a: string, b: string): boolean {
+  const enc = new TextEncoder();
+  return constantTimeEqualBytes(enc.encode(a), enc.encode(b));
 }
 
 async function derivePbkdf2(password: string, salt: Uint8Array, iterations: number): Promise<Uint8Array> {
@@ -77,7 +88,7 @@ export async function verifyPassword(password: string, storedHash: string): Prom
   const expected = hexToBytes(parts[3]);
   if (!salt || !expected) return false;
   const actual = await derivePbkdf2(password, salt, iterations);
-  return constantTimeEqual(actual, expected);
+  return constantTimeEqualBytes(actual, expected);
 }
 
 export function generateSessionToken(): string {
@@ -160,7 +171,8 @@ export async function getCurrentUser(): Promise<{
   if (!row) {
     return { user: null, row: null, db };
   }
-  return { user: mapUserRow(row), row, db };
+  const linked = await getUserLinkedProviders(db, row.id);
+  return { user: mapUserRow(row, linked), row, db };
 }
 
 export function normalizeEmail(input: string): string {
