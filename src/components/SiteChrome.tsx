@@ -6,14 +6,14 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 export function BrandLogo({ compact = false }: { compact?: boolean }) {
   return (
     <Link href="/" className="group flex shrink-0 items-center gap-2.5" title="返回无界造物首页">
-      <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface)] p-0.5 shadow-xs transition-colors group-hover:border-[var(--brand)]">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center transition-transform duration-200 group-hover:scale-105">
         <Image
-          src="/icon.webp"
+          src="/icon.png"
           alt="无界造物 WUJIE"
-          width={28}
-          height={28}
+          width={36}
+          height={36}
           priority
-          className="h-full w-full rounded-[6px] object-cover"
+          className="h-9 w-9 object-contain drop-shadow-[0_2px_6px_rgba(15,23,42,0.18)] dark:drop-shadow-[0_2px_10px_rgba(56,189,248,0.25)]"
         />
       </div>
       <div className="leading-tight">
